@@ -27,12 +27,18 @@ import type {
   ExerciseLog,
   NavTab,
   SetLog,
+  WarmupSet,
   WorkoutSession,
 } from './types';
 import { getLastExerciseReference, groupSessionsByWeek } from './utils/analytics';
 import { generateDemoSessions } from './utils/demoData';
 import { formatDurationMMSS } from './utils/format';
-import { evaluateDoubleProgression } from './utils/science';
+import {
+  calculateEpley1RM,
+  computeExercisePRs,
+  evaluateDoubleProgression,
+  generateWarmupSets,
+} from './utils/science';
 import { playTimerDoneSound } from './utils/sound';
 import { loadAppState, saveAppState } from './utils/storage';
 
@@ -260,6 +266,112 @@ export default function App() {
         startRestTimer(ex.name, restSec);
       }
     }
+
+    // Celebrate new PR when completing a working set that beats historical weight or e1RM
+    if (patch.completed === true && appState.activeDraft) {
+      const ex = EXERCISE_BY_ID[exerciseId];
+      const exLog = appState.activeDraft.exercises.find((e) => e.exerciseId === exerciseId);
+      const targetSet = exLog?.sets.find((s) => s.id === setId);
+      if (ex && targetSet) {
+        const nextWeight = patch.weightKg ?? targetSet.weightKg;
+        const nextReps = patch.reps ?? targetSet.reps;
+        const hist = computeExercisePRs(exerciseId, appState.sessions);
+        if (hist.sessionCount >= 1 && nextWeight > 0 && nextReps > 0) {
+          const next1RM = calculateEpley1RM(nextWeight, nextReps);
+          const beatWeight = nextWeight > hist.bestWeightKg;
+          const beat1RM = next1RM > hist.best1RM;
+          if (beatWeight || beat1RM) {
+            notify(`🏆 ¡Nuevo PR en ${ex.name}!`, 'success');
+          }
+        }
+      }
+    }
+  };
+
+  const handleGenerateWarmups = (exerciseId: string) => {
+    const ex = EXERCISE_BY_ID[exerciseId];
+    if (!ex) return;
+    setAppState((prev) => {
+      if (!prev.activeDraft) return prev;
+      return {
+        ...prev,
+        activeDraft: {
+          ...prev.activeDraft,
+          exercises: prev.activeDraft.exercises.map((exLog) => {
+            if (exLog.exerciseId !== exerciseId) return exLog;
+            const targetWeight = Math.max(0, ...exLog.sets.map((s) => s.weightKg));
+            return {
+              ...exLog,
+              warmups: generateWarmupSets(targetWeight, ex.bodyRegion, createId(`wu-${exerciseId}`)),
+            };
+          }),
+        },
+      };
+    });
+    notify(`Series de aproximación listas para ${ex.name}.`, 'info');
+  };
+
+  const handleToggleWarmup = (exerciseId: string, warmupId: string) => {
+    setAppState((prev) => {
+      if (!prev.activeDraft) return prev;
+      return {
+        ...prev,
+        activeDraft: {
+          ...prev.activeDraft,
+          exercises: prev.activeDraft.exercises.map((exLog) =>
+            exLog.exerciseId === exerciseId
+              ? {
+                  ...exLog,
+                  warmups: (exLog.warmups ?? []).map((w) =>
+                    w.id === warmupId ? { ...w, completed: !w.completed } : w
+                  ),
+                }
+              : exLog
+          ),
+        },
+      };
+    });
+  };
+
+  const handleUpdateWarmup = (
+    exerciseId: string,
+    warmupId: string,
+    patch: Partial<WarmupSet>
+  ) => {
+    setAppState((prev) => {
+      if (!prev.activeDraft) return prev;
+      return {
+        ...prev,
+        activeDraft: {
+          ...prev.activeDraft,
+          exercises: prev.activeDraft.exercises.map((exLog) =>
+            exLog.exerciseId === exerciseId
+              ? {
+                  ...exLog,
+                  warmups: (exLog.warmups ?? []).map((w) =>
+                    w.id === warmupId ? { ...w, ...patch } : w
+                  ),
+                }
+              : exLog
+          ),
+        },
+      };
+    });
+  };
+
+  const handleClearWarmups = (exerciseId: string) => {
+    setAppState((prev) => {
+      if (!prev.activeDraft) return prev;
+      return {
+        ...prev,
+        activeDraft: {
+          ...prev.activeDraft,
+          exercises: prev.activeDraft.exercises.map((exLog) =>
+            exLog.exerciseId === exerciseId ? { ...exLog, warmups: [] } : exLog
+          ),
+        },
+      };
+    });
   };
 
   const handleAddSet = (exerciseId: string) => {
@@ -594,6 +706,10 @@ export default function App() {
               onApplySuggestedWeight={handleApplySuggestedWeight}
               onToggleOptionalExerciseInDraft={handleToggleOptionalExerciseInDraft}
               onStartRestTimer={startRestTimer}
+              onGenerateWarmups={handleGenerateWarmups}
+              onToggleWarmup={handleToggleWarmup}
+              onUpdateWarmup={handleUpdateWarmup}
+              onClearWarmups={handleClearWarmups}
               onFinishWorkout={handleFinishWorkout}
               onDiscardWorkout={handleDiscardWorkout}
             />

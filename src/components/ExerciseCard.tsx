@@ -1,10 +1,13 @@
 import { useState } from 'react';
 import {
+  Activity,
+  AlertTriangle,
   ArrowUpRight,
   Check,
   ChevronDown,
   ChevronUp,
   Clock,
+  Flame,
   Info,
   Minus,
   Plus,
@@ -12,16 +15,22 @@ import {
   StickyNote,
   Trash2,
   TrendingUp,
+  Trophy,
+  X,
 } from 'lucide-react';
 import type {
   DoubleProgressionResult,
   ExerciseCustomConfig,
   ExerciseLog,
   ExerciseTemplate,
+  LivePRDetection,
   SetLog,
+  StagnationAlert,
+  WarmupSet,
 } from '../types';
 import type { LastExerciseReference } from '../utils/analytics';
 import { formatWeightKg } from '../utils/format';
+import { TempoGuide } from './TempoGuide';
 
 interface ExerciseCardProps {
   index: number;
@@ -31,11 +40,17 @@ interface ExerciseCardProps {
   customConfig?: ExerciseCustomConfig;
   lastReference: LastExerciseReference | null;
   progression: DoubleProgressionResult;
+  livePR: LivePRDetection;
+  stagnationAlert?: StagnationAlert;
   onUpdateSet: (setId: string, patch: Partial<SetLog>, triggerTimer?: boolean) => void;
   onAddSet: () => void;
   onRemoveSet: (setId: string) => void;
   onApplySuggestedWeight: (weightKg: number, reps: number) => void;
   onStartRestManually: () => void;
+  onGenerateWarmups: () => void;
+  onToggleWarmup: (warmupId: string) => void;
+  onUpdateWarmup: (warmupId: string, patch: Partial<WarmupSet>) => void;
+  onClearWarmups: () => void;
 }
 
 export function ExerciseCard({
@@ -46,17 +61,27 @@ export function ExerciseCard({
   customConfig,
   lastReference,
   progression,
+  livePR,
+  stagnationAlert,
   onUpdateSet,
   onAddSet,
   onRemoveSet,
   onApplySuggestedWeight,
   onStartRestManually,
+  onGenerateWarmups,
+  onToggleWarmup,
+  onUpdateWarmup,
+  onClearWarmups,
 }: ExerciseCardProps) {
   const [showDetails, setShowDetails] = useState(false);
+  const [showTempoGuide, setShowTempoGuide] = useState(false);
 
   const weightStep = exercise.bodyRegion === 'lower' ? 2.5 : 1;
   const completedCount = exerciseLog.sets.filter((s) => s.completed).length;
   const allCompleted = completedCount >= exerciseLog.sets.length && exerciseLog.sets.length > 0;
+  const isEccentric3 = exercise.id === 'patada-gluteo' || exercise.id === 'curl-femoral';
+  const warmups = exerciseLog.warmups ?? [];
+  const hasWarmups = warmups.length > 0;
 
   return (
     <article
@@ -135,6 +160,57 @@ export function ExerciseCard({
           </button>
         </div>
 
+        {/* Quick tool pills: Visual Tempo Guide + Warm-up Sets */}
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setShowTempoGuide((v) => !v)}
+            className={`h-8 px-3 rounded-xl text-[11px] font-semibold border inline-flex items-center gap-1.5 transition ${
+              showTempoGuide
+                ? 'bg-amber-500 text-white border-amber-500'
+                : isEccentric3
+                ? 'border-amber-400/70 bg-amber-50 dark:bg-amber-500/10 text-amber-800 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-500/20'
+                : 'border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800/70 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800'
+            }`}
+          >
+            <Activity className="h-3.5 w-3.5" />
+            {isEccentric3 ? 'Guía 3 s' : 'Cadencia'}
+          </button>
+
+          {!hasWarmups ? (
+            <button
+              type="button"
+              onClick={onGenerateWarmups}
+              className={`h-8 px-3 rounded-xl text-[11px] font-semibold border inline-flex items-center gap-1.5 transition ${
+                index === 0
+                  ? 'border-rose-300 dark:border-rose-500/40 bg-rose-50 dark:bg-rose-500/10 text-rose-700 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-500/20'
+                  : 'border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800/70 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800'
+              }`}
+              title="Generar series de aproximación sin contar para volumen efectivo"
+            >
+              <Flame className="h-3.5 w-3.5" />
+              {index === 0 ? 'Aproximación (recomendada)' : 'Aproximación'}
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={onClearWarmups}
+              className="h-8 px-3 rounded-xl text-[11px] font-semibold border border-zinc-200 dark:border-zinc-700 text-zinc-500 dark:text-zinc-400 hover:text-rose-600 hover:border-rose-300 inline-flex items-center gap-1 transition"
+            >
+              <X className="h-3.5 w-3.5" />
+              Quitar aproximación
+            </button>
+          )}
+        </div>
+
+        {/* Inline Visual Tempo Guide */}
+        {showTempoGuide && (
+          <TempoGuide
+            defaultMode={isEccentric3 ? 'eccentric3' : 'standard'}
+            onClose={() => setShowTempoGuide(false)}
+          />
+        )}
+
         {/* Last Session Reference */}
         <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-zinc-50 dark:bg-zinc-800/60 border border-zinc-200/70 dark:border-zinc-800 px-3 py-2 text-xs">
           {lastReference ? (
@@ -152,6 +228,30 @@ export function ExerciseCard({
             </span>
           )}
         </div>
+
+        {/* Live Personal Record Banner */}
+        {livePR.hasAnyPR && (
+          <div className="mt-3 rounded-xl border border-amber-400/60 bg-gradient-to-r from-amber-50 to-yellow-50 dark:from-amber-500/15 dark:to-yellow-500/10 p-3 flex items-center gap-2.5 animate-slide-up">
+            <div className="h-8 w-8 shrink-0 rounded-lg bg-amber-500 text-white flex items-center justify-center shadow-sm">
+              <Trophy className="h-4 w-4" />
+            </div>
+            <div className="min-w-0 flex-1">
+              <p className="text-xs font-extrabold text-amber-900 dark:text-amber-200">
+                ¡Nuevo récord personal (PR)!
+              </p>
+              <div className="mt-1 flex flex-wrap gap-1.5">
+                {livePR.badges.map((badge) => (
+                  <span
+                    key={badge}
+                    className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500 text-white"
+                  >
+                    {badge}
+                  </span>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
 
         {/* Double Progression Banner */}
         {progression.ready && (
@@ -182,6 +282,21 @@ export function ExerciseCard({
               Aplicar {formatWeightKg(progression.recommendedKg)} kg
               <ArrowUpRight className="h-3.5 w-3.5" />
             </button>
+          </div>
+        )}
+
+        {/* Stagnation / Fatigue Alert Banner */}
+        {stagnationAlert && !progression.ready && (
+          <div className="mt-3 rounded-xl border border-amber-400/50 bg-amber-50/80 dark:bg-amber-500/10 p-3 flex items-start gap-2.5">
+            <AlertTriangle className="h-4 w-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+            <div className="text-xs">
+              <p className="font-bold text-amber-900 dark:text-amber-200">
+                {stagnationAlert.headline}
+              </p>
+              <p className="text-amber-800/90 dark:text-amber-200/80 mt-0.5 leading-relaxed">
+                {stagnationAlert.recommendation}
+              </p>
+            </div>
           </div>
         )}
 
@@ -227,7 +342,97 @@ export function ExerciseCard({
         )}
       </div>
 
-      {/* Sets Table / Mobile-first Ergonomic Controls */}
+      {/* Optional Warm-up (Approximation) Sets */}
+      {hasWarmups && (
+        <div className="border-t border-amber-200/60 dark:border-amber-500/20 bg-amber-50/40 dark:bg-amber-500/[0.04] px-3 sm:px-5 py-3 space-y-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300 flex items-center gap-1.5">
+              <Flame className="h-3.5 w-3.5" />
+              Series de aproximación
+            </p>
+            <span className="text-[10px] font-medium text-amber-700/80 dark:text-amber-300/70">
+              No cuentan para volumen semanal ni 1RM
+            </span>
+          </div>
+
+          <div className="space-y-1.5">
+            {warmups.map((wu, idx) => (
+              <div
+                key={wu.id}
+                className={`flex items-center justify-between gap-2 rounded-xl border px-2.5 py-2 transition ${
+                  wu.completed
+                    ? 'border-amber-300/70 dark:border-amber-500/30 bg-amber-100/50 dark:bg-amber-500/10 opacity-80'
+                    : 'border-zinc-200/80 dark:border-zinc-800 bg-white/90 dark:bg-zinc-900/80'
+                }`}
+              >
+                <div className="flex items-center gap-2 min-w-0">
+                  <span className="h-6 px-1.5 rounded-md bg-amber-100 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300 text-[10px] font-bold inline-flex items-center">
+                    A{idx + 1}
+                  </span>
+                  <span className="text-[10px] font-semibold text-zinc-500 dark:text-zinc-400">
+                    {wu.pctLabel}
+                  </span>
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <label className="relative w-[68px]">
+                    <input
+                      type="number"
+                      inputMode="decimal"
+                      step="0.5"
+                      min="0"
+                      value={wu.weightKg === 0 ? '' : wu.weightKg}
+                      placeholder="0"
+                      onChange={(e) =>
+                        onUpdateWarmup(wu.id, {
+                          weightKg: Math.max(0, parseFloat(e.target.value) || 0),
+                        })
+                      }
+                      className="h-8 w-full rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-center text-xs font-bold tabular-nums pr-4 focus:outline-none focus:ring-2 focus:ring-amber-500"
+                    />
+                    <span className="pointer-events-none absolute right-1.5 top-1/2 -translate-y-1/2 text-[9px] text-zinc-400">
+                      kg
+                    </span>
+                  </label>
+                  <span className="text-xs text-zinc-400">×</span>
+                  <label className="relative w-[56px]">
+                    <input
+                      type="number"
+                      inputMode="numeric"
+                      min="0"
+                      value={wu.reps === 0 ? '' : wu.reps}
+                      placeholder="8"
+                      onChange={(e) =>
+                        onUpdateWarmup(wu.id, {
+                          reps: Math.max(0, parseInt(e.target.value, 10) || 0),
+                        })
+                      }
+                      className="h-8 w-full rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-center text-xs font-bold tabular-nums pr-4 focus:outline-none focus:ring-2 focus:ring-amber-500"
+                    />
+                    <span className="pointer-events-none absolute right-1 top-1/2 -translate-y-1/2 text-[9px] text-zinc-400">
+                      r
+                    </span>
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => onToggleWarmup(wu.id)}
+                    aria-label={wu.completed ? 'Desmarcar calentamiento' : 'Completar calentamiento'}
+                    className={`h-8 w-9 rounded-lg flex items-center justify-center transition ${
+                      wu.completed
+                        ? 'bg-amber-500 text-white'
+                        : 'bg-zinc-200 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 hover:bg-amber-500 hover:text-white'
+                    }`}
+                  >
+                    <Check className="h-4 w-4" strokeWidth={2.5} />
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Working Sets Table / Mobile-first Ergonomic Controls */}
       <div className="border-t border-zinc-100 dark:border-zinc-800 divide-y divide-zinc-100 dark:divide-zinc-800/80">
         {exerciseLog.sets.map((set, setIdx) => {
           const isDropRecommended =

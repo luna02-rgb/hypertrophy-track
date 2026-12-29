@@ -70,9 +70,18 @@ export interface SetLog {
   usedAdvancedTechnique: boolean;
 }
 
+export interface WarmupSet {
+  id: string;
+  weightKg: number;
+  reps: number;
+  pctLabel: string;
+  completed: boolean;
+}
+
 export interface ExerciseLog {
   exerciseId: string;
   sets: SetLog[];
+  warmups?: WarmupSet[];
   skipped?: boolean;
 }
 
@@ -157,4 +166,51 @@ export interface RecoveryCheckResult {
   hoursElapsed: number | null;
   hoursRemaining: number;
   lastSession: WorkoutSession | null;
+}
+
+export interface ExercisePersonalRecords {
+  exerciseId: string;
+  bestWeightKg: number;
+  bestWeightDate: string | null;
+  best1RM: number;
+  best1RMDate: string | null;
+  bestVolumeKg: number;
+  bestVolumeDate: string | null;
+  sessionCount: number;
+}
+
+export interface LivePRDetection {
+  isWeightPR: boolean;
+  is1RMPR: boolean;
+  isVolumePR: boolean;
+  hasAnyPR: boolean;
+  badges: string[];
+  maxWeightKg: number;
+  best1RM: number;
+  volumeKg: number;
+}
+
+export interface SessionPRSummary {
+  exerciseId: string;
+  exerciseName: string;
+  badges: string[];
+}
+
+export interface StagnationAlert {
+  exerciseId: string;
+  exerciseName: string;
+  dayShortName: string;
+  type: 'stagnation' | 'fatigue' | 'both';
+  stalledSessionsCount: number;
+  consecutiveRir0Count: number;
+  headline: string;
+  recommendation: string;
+}
+
+export interface DeloadSummary {
+  recommendDeload: boolean;
+  severity: 'none' | 'watch' | 'deload';
+  alerts: StagnationAlert[];
+  summaryText: string;
+  deloadProtocol: string;
 }

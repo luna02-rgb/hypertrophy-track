@@ -10,6 +10,7 @@ import {
   Save,
   Sparkles,
   Trash2,
+  Trophy,
   Upload,
   X,
 } from 'lucide-react';
@@ -25,6 +26,7 @@ import {
 import {
   calculateSessionCompletedSets,
   calculateSessionTonnage,
+  detectSessionPRs,
 } from '../utils/science';
 import {
   exportBackupJSON,
@@ -296,6 +298,8 @@ export function HistoryDataView({
             const expanded = expandedId === session.id;
             const tonnage = calculateSessionTonnage(session);
             const completedSets = calculateSessionCompletedSets(session);
+            const sessionPRs = detectSessionPRs(session, appState.sessions);
+            const prMap = Object.fromEntries(sessionPRs.map((p) => [p.exerciseId, p.badges]));
 
             return (
               <article
@@ -317,8 +321,14 @@ export function HistoryDataView({
                       >
                         {day.shortName}
                       </span>
+                      {sessionPRs.length > 0 && (
+                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300 inline-flex items-center gap-1">
+                          <Trophy className="h-3 w-3" />
+                          {sessionPRs.length} PR{sessionPRs.length > 1 ? 's' : ''}
+                        </span>
+                      )}
                       {session.isDemo && (
-                        <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300">
+                        <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300">
                           Demo
                         </span>
                       )}
@@ -382,8 +392,14 @@ export function HistoryDataView({
                       return (
                         <div key={exLog.exerciseId} className="space-y-1">
                           <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                            <span className="font-bold text-zinc-900 dark:text-white">
+                            <span className="font-bold text-zinc-900 dark:text-white inline-flex flex-wrap items-center gap-1.5">
                               {ex.name}
+                              {prMap[exLog.exerciseId] && (
+                                <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-amber-500 text-white inline-flex items-center gap-0.5">
+                                  <Trophy className="h-2.5 w-2.5" />
+                                  {prMap[exLog.exerciseId].join(' · ')}
+                                </span>
+                              )}
                             </span>
                             <span className="font-semibold text-zinc-600 dark:text-zinc-300 tabular-nums">
                               {formatSetsSummary(exLog)}

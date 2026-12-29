@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
   Activity,
+  AlertTriangle,
   BarChart3,
+  CheckCircle2,
   ChevronLeft,
   ChevronRight,
   Clock,
@@ -10,6 +12,7 @@ import {
   Sparkles,
   TrendingDown,
   TrendingUp,
+  Trophy,
 } from 'lucide-react';
 import {
   Area,
@@ -28,10 +31,15 @@ import {
 } from '../utils/analytics';
 import {
   formatMinutesLabel,
+  formatShortDate,
   formatTonnage,
   formatWeightKg,
 } from '../utils/format';
-import { calculateWeeklyMuscleVolume } from '../utils/science';
+import {
+  analyzeStagnationAndDeload,
+  calculateWeeklyMuscleVolume,
+  computeExercisePRs,
+} from '../utils/science';
 
 type ChartMetric = 'maxWeightKg' | 'estimated1RM' | 'totalVolumeKg';
 
@@ -89,6 +97,22 @@ export function ProgressView({
   );
 
   const weeksWithData = useMemo(() => weeks.filter((w) => w.sessions.length > 0), [weeks]);
+
+  const deloadSummary = useMemo(
+    () => analyzeStagnationAndDeload(sessions, exerciseConfigs),
+    [sessions, exerciseConfigs]
+  );
+
+  const personalRecords = useMemo(
+    () =>
+      enabledExercises
+        .map((ex) => ({
+          exercise: ex,
+          pr: computeExercisePRs(ex.id, sessions),
+        }))
+        .filter((item) => item.pr.sessionCount > 0),
+    [enabledExercises, sessions]
+  );
 
   const metricConfig: Record<ChartMetric, { label: string; unit: string; color: string }> = {
     maxWeightKg: { label: 'Peso Máximo', unit: 'kg', color: '#e11d48' },
@@ -520,6 +544,153 @@ export function ProgressView({
           </div>
         )}
       </section>
+
+      {/* Stagnation & Deload Detector */}
+      {sessions.length > 0 && (
+        <section
+          className={`rounded-2xl border p-4 sm:p-5 shadow-sm space-y-3 ${
+            deloadSummary.severity === 'deload'
+              ? 'border-amber-500/50 bg-amber-50/70 dark:bg-amber-500/10'
+              : deloadSummary.severity === 'watch'
+              ? 'border-amber-400/40 bg-white dark:bg-zinc-900'
+              : 'border-emerald-500/35 bg-emerald-50/50 dark:bg-emerald-500/[0.06]'
+          }`}
+        >
+          <div className="flex items-start gap-3">
+            <div
+              className={`h-10 w-10 shrink-0 rounded-xl flex items-center justify-center ${
+                deloadSummary.severity === 'none'
+                  ? 'bg-emerald-500 text-white'
+                  : 'bg-amber-500 text-white'
+              }`}
+            >
+              {deloadSummary.severity === 'none' ? (
+                <CheckCircle2 className="h-5 w-5" />
+              ) : (
+                <AlertTriangle className="h-5 w-5" />
+              )}
+            </div>
+            <div className="min-w-0 flex-1">
+              <h2 className="text-base font-bold text-zinc-900 dark:text-white">
+                {deloadSummary.severity === 'deload'
+                  ? 'Alerta de Descarga (Deload) Recomendada'
+                  : deloadSummary.severity === 'watch'
+                  ? 'Vigilancia de Estancamiento / Fatiga'
+                  : 'Detector de Estancamiento y Descarga'}
+              </h2>
+              <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-300 mt-0.5 leading-relaxed">
+                {deloadSummary.summaryText}
+              </p>
+            </div>
+          </div>
+
+          {deloadSummary.alerts.length > 0 && (
+            <div className="space-y-2 pt-1">
+              {deloadSummary.alerts.map((alert) => (
+                <div
+                  key={alert.exerciseId}
+                  className="rounded-xl border border-amber-200 dark:border-amber-500/30 bg-white dark:bg-zinc-900/90 p-3 text-xs"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="font-bold text-zinc-900 dark:text-white">
+                      {alert.dayShortName} · {alert.exerciseName}
+                    </p>
+                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300">
+                      {alert.type === 'both'
+                        ? 'Estancamiento + Fatiga'
+                        : alert.type === 'stagnation'
+                        ? 'Estancamiento'
+                        : 'Fatiga RIR 0'}
+                    </span>
+                  </div>
+                  <p className="font-semibold text-amber-800 dark:text-amber-300 mt-1">
+                    {alert.headline}
+                  </p>
+                  <p className="text-zinc-600 dark:text-zinc-300 mt-0.5 leading-relaxed">
+                    {alert.recommendation}
+                  </p>
+                </div>
+              ))}
+              <div className="rounded-xl bg-amber-500/15 border border-amber-500/30 p-3 text-xs text-amber-900 dark:text-amber-200 leading-relaxed">
+                <strong>Protocolo sugerido:</strong> {deloadSummary.deloadProtocol}
+              </div>
+            </div>
+          )}
+        </section>
+      )}
+
+      {/* All-Time Personal Records (PRs) Grid */}
+      {personalRecords.length > 0 && (
+        <section className="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-4 sm:p-5 shadow-sm space-y-4">
+          <div className="flex items-center gap-2">
+            <Trophy className="h-5 w-5 text-amber-500" />
+            <div>
+              <h2 className="text-base font-bold text-zinc-900 dark:text-white">
+                Récords Personales (PRs)
+              </h2>
+              <p className="text-xs text-zinc-500 dark:text-zinc-400">
+                Mejores marcas históricas por ejercicio en peso, 1RM estimado (Epley) y volumen de sesión.
+              </p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            {personalRecords.map(({ exercise, pr }) => (
+              <div
+                key={exercise.id}
+                className="rounded-xl border border-zinc-200/80 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-950/50 p-3.5 space-y-2.5"
+              >
+                <div>
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-rose-600 dark:text-rose-400">
+                    {DAY_BY_ID[exercise.dayId].shortName}
+                  </span>
+                  <h3 className="text-sm font-bold text-zinc-900 dark:text-white leading-snug">
+                    {exercise.name}
+                  </h3>
+                </div>
+
+                <div className="grid grid-cols-3 gap-2 text-center">
+                  <div className="rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200/60 dark:border-zinc-800 p-2">
+                    <p className="text-[9px] font-semibold uppercase text-zinc-400">Peso Máx</p>
+                    <p className="text-xs font-extrabold tabular-nums text-zinc-900 dark:text-white mt-0.5">
+                      {formatWeightKg(pr.bestWeightKg)} kg
+                    </p>
+                    {pr.bestWeightDate && (
+                      <p className="text-[9px] text-zinc-400 mt-0.5">
+                        {formatShortDate(pr.bestWeightDate)}
+                      </p>
+                    )}
+                  </div>
+
+                  <div className="rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200/60 dark:border-zinc-800 p-2">
+                    <p className="text-[9px] font-semibold uppercase text-zinc-400">1RM Epley</p>
+                    <p className="text-xs font-extrabold tabular-nums text-violet-600 dark:text-violet-400 mt-0.5">
+                      {formatWeightKg(pr.best1RM)} kg
+                    </p>
+                    {pr.best1RMDate && (
+                      <p className="text-[9px] text-zinc-400 mt-0.5">
+                        {formatShortDate(pr.best1RMDate)}
+                      </p>
+                    )}
+                  </div>
+
+                  <div className="rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200/60 dark:border-zinc-800 p-2">
+                    <p className="text-[9px] font-semibold uppercase text-zinc-400">Volumen</p>
+                    <p className="text-xs font-extrabold tabular-nums text-emerald-600 dark:text-emerald-400 mt-0.5">
+                      {formatTonnage(pr.bestVolumeKg)}
+                    </p>
+                    {pr.bestVolumeDate && (
+                      <p className="text-[9px] text-zinc-400 mt-0.5">
+                        {formatShortDate(pr.bestVolumeDate)}
+                      </p>
+                    )}
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
     </div>
   );
 }

@@ -5,15 +5,22 @@ import {
   isExerciseEnabled,
 } from '../data/routine';
 import type {
+  BodyRegion,
   DayId,
+  DeloadSummary,
   DoubleProgressionResult,
   ExerciseCustomConfig,
   ExerciseLog,
+  ExercisePersonalRecords,
   ExerciseTemplate,
+  LivePRDetection,
   MuscleGroupKey,
   MuscleVolumeStatus,
   RecoveryCheckResult,
+  SessionPRSummary,
   SetLog,
+  StagnationAlert,
+  WarmupSet,
   WorkoutSession,
 } from '../types';
 
@@ -246,4 +253,364 @@ export function calculateWeeklyMuscleVolume(
       note,
     };
   });
+}
+
+function roundToStep(value: number, step: number): number {
+  const rounded = Math.round(value / step) * step;
+  return Number(Math.max(step, rounded).toFixed(1));
+}
+
+/**
+ * Genera series de aproximación (calentamiento) que NO cuentan para volumen efectivo,
+ * tonelaje, 1RM ni doble progresión.
+ */
+export function generateWarmupSets(
+  targetWeightKg: number,
+  bodyRegion: BodyRegion,
+  idPrefix: string
+): WarmupSet[] {
+  const step = bodyRegion === 'lower' ? 2.5 : 1;
+
+  if (targetWeightKg <= 0) {
+    return [
+      { id: `${idPrefix}-wu1`, weightKg: 0, reps: 10, pctLabel: 'Ligero', completed: false },
+      { id: `${idPrefix}-wu2`, weightKg: 0, reps: 6, pctLabel: 'Aprox.', completed: false },
+    ];
+  }
+
+  if (targetWeightKg >= 20) {
+    return [
+      {
+        id: `${idPrefix}-wu1`,
+        weightKg: roundToStep(targetWeightKg * 0.5, step),
+        reps: 8,
+        pctLabel: '50%',
+        completed: false,
+      },
+      {
+        id: `${idPrefix}-wu2`,
+        weightKg: roundToStep(targetWeightKg * 0.7, step),
+        reps: 5,
+        pctLabel: '70%',
+        completed: false,
+      },
+      {
+        id: `${idPrefix}-wu3`,
+        weightKg: roundToStep(targetWeightKg * 0.85, step),
+        reps: 2,
+        pctLabel: '85%',
+        completed: false,
+      },
+    ];
+  }
+
+  return [
+    {
+      id: `${idPrefix}-wu1`,
+      weightKg: roundToStep(targetWeightKg * 0.55, step),
+      reps: 8,
+      pctLabel: '55%',
+      completed: false,
+    },
+    {
+      id: `${idPrefix}-wu2`,
+      weightKg: roundToStep(targetWeightKg * 0.8, step),
+      reps: 4,
+      pctLabel: '80%',
+      completed: false,
+    },
+  ];
+}
+
+/**
+ * Calcula los récords personales históricos (PRs) de un ejercicio.
+ */
+export function computeExercisePRs(
+  exerciseId: string,
+  sessions: WorkoutSession[],
+  excludeSessionId?: string
+): ExercisePersonalRecords {
+  let bestWeightKg = 0;
+  let bestWeightDate: string | null = null;
+  let best1RM = 0;
+  let best1RMDate: string | null = null;
+  let bestVolumeKg = 0;
+  let bestVolumeDate: string | null = null;
+  let sessionCount = 0;
+
+  const sorted = [...sessions]
+    .filter((s) => (excludeSessionId ? s.id !== excludeSessionId : true))
+    .sort((a, b) => new Date(a.completedAt).getTime() - new Date(b.completedAt).getTime());
+
+  for (const session of sorted) {
+    const exLog = session.exercises.find((e) => e.exerciseId === exerciseId);
+    if (!exLog || exLog.skipped) continue;
+    const done = exLog.sets.filter((s) => s.completed && s.reps > 0);
+    if (done.length === 0) continue;
+
+    sessionCount += 1;
+
+    const sessionMaxWeight = Math.max(...done.map((s) => s.weightKg));
+    if (sessionMaxWeight > bestWeightKg) {
+      bestWeightKg = sessionMaxWeight;
+      bestWeightDate = session.completedAt;
+    }
+
+    const sessionBest1RM = Math.max(...done.map((s) => calculateEpley1RM(s.weightKg, s.reps)));
+    if (sessionBest1RM > best1RM) {
+      best1RM = sessionBest1RM;
+      best1RMDate = session.completedAt;
+    }
+
+    const sessionVol = Math.round(done.reduce((sum, s) => sum + calculateSetTonnage(s), 0));
+    if (sessionVol > bestVolumeKg) {
+      bestVolumeKg = sessionVol;
+      bestVolumeDate = session.completedAt;
+    }
+  }
+
+  return {
+    exerciseId,
+    bestWeightKg,
+    bestWeightDate,
+    best1RM,
+    best1RMDate,
+    bestVolumeKg,
+    bestVolumeDate,
+    sessionCount,
+  };
+}
+
+/**
+ * Compara las series completadas en curso contra los PRs históricos del ejercicio.
+ * Solo marca PR si existe al menos 1 sesión previa registrada para evitar falsos récords.
+ */
+export function detectLivePRs(
+  exerciseLog: ExerciseLog,
+  historicalPRs: ExercisePersonalRecords
+): LivePRDetection {
+  const done = exerciseLog.sets.filter((s) => s.completed && s.reps > 0);
+  if (done.length === 0) {
+    return {
+      isWeightPR: false,
+      is1RMPR: false,
+      isVolumePR: false,
+      hasAnyPR: false,
+      badges: [],
+      maxWeightKg: 0,
+      best1RM: 0,
+      volumeKg: 0,
+    };
+  }
+
+  const maxWeightKg = Math.max(...done.map((s) => s.weightKg));
+  const best1RM = Math.max(...done.map((s) => calculateEpley1RM(s.weightKg, s.reps)));
+  const volumeKg = Math.round(done.reduce((sum, s) => sum + calculateSetTonnage(s), 0));
+
+  if (historicalPRs.sessionCount < 1) {
+    return {
+      isWeightPR: false,
+      is1RMPR: false,
+      isVolumePR: false,
+      hasAnyPR: false,
+      badges: [],
+      maxWeightKg,
+      best1RM,
+      volumeKg,
+    };
+  }
+
+  const isWeightPR = maxWeightKg > historicalPRs.bestWeightKg && maxWeightKg > 0;
+  const is1RMPR = best1RM > historicalPRs.best1RM && best1RM > 0;
+  const isVolumePR =
+    historicalPRs.bestVolumeKg > 0 && volumeKg > historicalPRs.bestVolumeKg;
+
+  const badges: string[] = [];
+  if (isWeightPR) badges.push('PR Peso');
+  if (is1RMPR) badges.push('PR 1RM');
+  if (isVolumePR) badges.push('PR Volumen');
+
+  return {
+    isWeightPR,
+    is1RMPR,
+    isVolumePR,
+    hasAnyPR: badges.length > 0,
+    badges,
+    maxWeightKg,
+    best1RM,
+    volumeKg,
+  };
+}
+
+/**
+ * Detecta qué ejercicios lograron récords personales en una sesión concreta,
+ * comparando únicamente contra sesiones estrictamente anteriores.
+ */
+export function detectSessionPRs(
+  session: WorkoutSession,
+  allSessions: WorkoutSession[]
+): SessionPRSummary[] {
+  const sessionTime = new Date(session.completedAt).getTime();
+  const priorSessions = allSessions.filter(
+    (s) => s.id !== session.id && new Date(s.completedAt).getTime() < sessionTime
+  );
+
+  const results: SessionPRSummary[] = [];
+  for (const exLog of session.exercises) {
+    const ex = ALL_EXERCISES.find((e) => e.id === exLog.exerciseId);
+    if (!ex) continue;
+    const hist = computeExercisePRs(ex.id, priorSessions);
+    const live = detectLivePRs(exLog, hist);
+    if (live.hasAnyPR) {
+      results.push({
+        exerciseId: ex.id,
+        exerciseName: ex.name,
+        badges: live.badges,
+      });
+    }
+  }
+  return results;
+}
+
+/**
+ * Analiza estancamiento (3 sesiones sin subir carga ni 1RM estimado) y
+ * fatiga acumulada (2 sesiones consecutivas con muchos RIR 0) para sugerir descarga (Deload).
+ */
+export function analyzeStagnationAndDeload(
+  sessions: WorkoutSession[],
+  exerciseConfigs: Record<string, ExerciseCustomConfig>
+): DeloadSummary {
+  const sorted = [...sessions].sort(
+    (a, b) => new Date(a.completedAt).getTime() - new Date(b.completedAt).getTime()
+  );
+
+  const alerts: StagnationAlert[] = [];
+
+  for (const ex of ALL_EXERCISES) {
+    if (!isExerciseEnabled(ex, exerciseConfigs)) continue;
+
+    const logs: { log: ExerciseLog; maxWeight: number; best1RM: number; rir0Count: number; doneCount: number }[] = [];
+    for (const s of sorted) {
+      const found = s.exercises.find((e) => e.exerciseId === ex.id);
+      if (!found || found.skipped) continue;
+      const done = found.sets.filter((st) => st.completed && st.reps > 0);
+      if (done.length === 0) continue;
+      logs.push({
+        log: found,
+        maxWeight: Math.max(...done.map((st) => st.weightKg)),
+        best1RM: Math.max(...done.map((st) => calculateEpley1RM(st.weightKg, st.reps))),
+        rir0Count: done.filter((st) => st.rir === 0).length,
+        doneCount: done.length,
+      });
+    }
+
+    if (logs.length === 0) continue;
+
+    const latest = logs[logs.length - 1];
+    const progReady = evaluateDoubleProgression(ex, latest.log).ready;
+
+    // 1. Fatigue: consecutive most-recent sessions with >= 2 sets or >= 50% sets at RIR 0
+    let consecutiveRir0Count = 0;
+    for (let i = logs.length - 1; i >= 0; i--) {
+      const entry = logs[i];
+      const highFatigue = entry.rir0Count >= 2 || entry.rir0Count / entry.doneCount >= 0.5;
+      if (highFatigue) {
+        consecutiveRir0Count += 1;
+      } else {
+        break;
+      }
+    }
+    const isFatigued = consecutiveRir0Count >= 2;
+
+    // 2. Stagnation: last 3 sessions show no increase in max weight or e1RM
+    let isStalled = false;
+    let stalledSessionsCount = 0;
+    if (!progReady && logs.length >= 3) {
+      const older = logs[logs.length - 3];
+      const mid = logs[logs.length - 2];
+      if (
+        latest.maxWeight <= older.maxWeight &&
+        latest.best1RM <= older.best1RM &&
+        mid.best1RM <= older.best1RM + 0.5
+      ) {
+        isStalled = true;
+        stalledSessionsCount = 3;
+        // Count how far back the plateau extends
+        for (let i = logs.length - 4; i >= 0; i--) {
+          if (latest.maxWeight <= logs[i].maxWeight && latest.best1RM <= logs[i].best1RM) {
+            stalledSessionsCount += 1;
+          } else {
+            break;
+          }
+        }
+      }
+    }
+
+    if (!isStalled && !isFatigued) continue;
+
+    const type: StagnationAlert['type'] =
+      isStalled && isFatigued ? 'both' : isStalled ? 'stagnation' : 'fatigue';
+
+    let headline = '';
+    let recommendation = '';
+    if (type === 'both') {
+      headline = `${stalledSessionsCount} sesiones sin progresar + ${consecutiveRir0Count} seguidas con RIR 0`;
+      recommendation =
+        'Prioridad de recuperación: aplica una semana de descarga (-10% de peso y 1 serie menos) o vuelve a RIR 2 con técnica estricta.';
+    } else if (type === 'stagnation') {
+      headline = `Estancamiento detectado (${stalledSessionsCount} sesiones sin subir peso ni 1RM)`;
+      recommendation =
+        'Verifica sueño, proteína y descanso completo entre series. Si persiste 1 semana más, realiza descarga o micro-incrementa con +1/+2.5 kg.';
+    } else {
+      headline = `Fatiga acumulada (${consecutiveRir0Count} sesiones seguidas al fallo RIR 0)`;
+      recommendation =
+        'Regresa al rango recomendado de RIR 1–2 en las primeras series para sostener el volumen efectivo sin agotar el sistema nervioso.';
+    }
+
+    alerts.push({
+      exerciseId: ex.id,
+      exerciseName: ex.name,
+      dayShortName: DAY_BY_ID[ex.dayId]?.shortName ?? ex.dayId,
+      type,
+      stalledSessionsCount,
+      consecutiveRir0Count,
+      headline,
+      recommendation,
+    });
+  }
+
+  const fatigueAlertsCount = alerts.filter((a) => a.type === 'fatigue' || a.type === 'both').length;
+  const hasBoth = alerts.some((a) => a.type === 'both');
+
+  const deloadProtocol =
+    'Protocolo sugerido (1 semana): reduce el peso un 10–15%, realiza 1 serie menos por ejercicio y mantén RIR 3–4 para disipar fatiga y volver más fuerte.';
+
+  if (alerts.length === 0) {
+    return {
+      recommendDeload: false,
+      severity: 'none',
+      alerts: [],
+      summaryText:
+        'Sin señales de estancamiento ni fatiga acumulada. Tu progresión y manejo del RIR van por excelente camino.',
+      deloadProtocol,
+    };
+  }
+
+  if (alerts.length >= 2 || hasBoth || fatigueAlertsCount >= 2) {
+    return {
+      recommendDeload: true,
+      severity: 'deload',
+      alerts,
+      summaryText: `Se detectaron ${alerts.length} ejercicio${alerts.length > 1 ? 's' : ''} con estancamiento o fatiga acumulada. Considera programar una semana de descarga (Deload).`,
+      deloadProtocol,
+    };
+  }
+
+  return {
+    recommendDeload: false,
+    severity: 'watch',
+    alerts,
+    summaryText: `1 ejercicio muestra señal de vigilancia. Ajusta RIR, descanso y recuperación antes de forzar más carga.`,
+    deloadProtocol,
+  };
 }

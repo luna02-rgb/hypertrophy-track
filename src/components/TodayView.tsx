@@ -29,6 +29,7 @@ import type {
   DayId,
   ExerciseCustomConfig,
   SetLog,
+  WarmupSet,
   WorkoutSession,
 } from '../types';
 import {
@@ -42,7 +43,13 @@ import {
   formatShortDate,
   formatWeightKg,
 } from '../utils/format';
-import { checkLowerBodyRecovery, evaluateDoubleProgression } from '../utils/science';
+import {
+  analyzeStagnationAndDeload,
+  checkLowerBodyRecovery,
+  computeExercisePRs,
+  detectLivePRs,
+  evaluateDoubleProgression,
+} from '../utils/science';
 import { ExerciseCard } from './ExerciseCard';
 
 interface TodayViewProps {
@@ -63,6 +70,10 @@ interface TodayViewProps {
   onApplySuggestedWeight: (exerciseId: string, weightKg: number, reps: number) => void;
   onToggleOptionalExerciseInDraft: (exerciseId: string, enabled: boolean) => void;
   onStartRestTimer: (exerciseName: string, restSec: number) => void;
+  onGenerateWarmups: (exerciseId: string) => void;
+  onToggleWarmup: (exerciseId: string, warmupId: string) => void;
+  onUpdateWarmup: (exerciseId: string, warmupId: string, patch: Partial<WarmupSet>) => void;
+  onClearWarmups: (exerciseId: string) => void;
   onFinishWorkout: () => void;
   onDiscardWorkout: () => void;
 }
@@ -80,6 +91,10 @@ export function TodayView({
   onApplySuggestedWeight,
   onToggleOptionalExerciseInDraft,
   onStartRestTimer,
+  onGenerateWarmups,
+  onToggleWarmup,
+  onUpdateWarmup,
+  onClearWarmups,
   onFinishWorkout,
   onDiscardWorkout,
 }: TodayViewProps) {
@@ -111,6 +126,16 @@ export function TodayView({
       })
       .filter((item) => item.prog.ready);
   }, [sessions, exerciseConfigs]);
+
+  const deloadSummary = useMemo(
+    () => analyzeStagnationAndDeload(sessions, exerciseConfigs),
+    [sessions, exerciseConfigs]
+  );
+
+  const alertByExerciseId = useMemo(
+    () => Object.fromEntries(deloadSummary.alerts.map((a) => [a.exerciseId, a])),
+    [deloadSummary]
+  );
 
   const handleRequestStartDay = (dayId: DayId) => {
     const check = checkLowerBodyRecovery(dayId, sessions, new Date());
@@ -258,6 +283,9 @@ export function TodayView({
             const lastRef = getLastExerciseReference(template.id, sessions);
             const prog = evaluateDoubleProgression(template, lastRef?.log ?? null);
             const restSec = getEffectiveRestSec(template, exerciseConfigs);
+            const historicalPRs = computeExercisePRs(template.id, sessions);
+            const livePR = detectLivePRs(exLog, historicalPRs);
+            const stagnationAlert = alertByExerciseId[template.id];
 
             return (
               <ExerciseCard
@@ -269,6 +297,8 @@ export function TodayView({
                 customConfig={exerciseConfigs[template.id]}
                 lastReference={lastRef}
                 progression={prog}
+                livePR={livePR}
+                stagnationAlert={stagnationAlert}
                 onUpdateSet={(setId, patch, triggerTimer) =>
                   onUpdateSet(template.id, setId, patch, triggerTimer)
                 }
@@ -276,6 +306,12 @@ export function TodayView({
                 onRemoveSet={(setId) => onRemoveSet(template.id, setId)}
                 onApplySuggestedWeight={(w, r) => onApplySuggestedWeight(template.id, w, r)}
                 onStartRestManually={() => onStartRestTimer(template.name, restSec)}
+                onGenerateWarmups={() => onGenerateWarmups(template.id)}
+                onToggleWarmup={(warmupId) => onToggleWarmup(template.id, warmupId)}
+                onUpdateWarmup={(warmupId, patch) =>
+                  onUpdateWarmup(template.id, warmupId, patch)
+                }
+                onClearWarmups={() => onClearWarmups(template.id)}
               />
             );
           })}
