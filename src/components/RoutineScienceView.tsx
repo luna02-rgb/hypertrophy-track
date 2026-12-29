@@ -1,13 +1,18 @@
+import { useState } from 'react';
 import {
   BookOpen,
+  ChevronDown,
+  ChevronUp,
   Clock,
   ExternalLink,
+  Eye,
   RotateCcw,
   ShieldCheck,
   Sparkles,
   StickyNote,
   Target,
 } from 'lucide-react';
+import { ExerciseIllustration } from './ExerciseIllustration';
 import { SCIENTIFIC_PAPERS } from '../data/papers';
 import {
   ROUTINE_DAYS,
@@ -31,6 +36,12 @@ export function RoutineScienceView({
   onUpdateExerciseConfig,
   onResetExerciseConfigs,
 }: RoutineScienceViewProps) {
+  const [openVisualIds, setOpenVisualIds] = useState<Record<string, boolean>>({});
+
+  const toggleVisual = (exerciseId: string) => {
+    setOpenVisualIds((prev) => ({ ...prev, [exerciseId]: !prev[exerciseId] }));
+  };
+
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -137,6 +148,7 @@ export function RoutineScienceView({
                   const enabled = isExerciseEnabled(ex, exerciseConfigs);
                   const restSec = getEffectiveRestSec(ex, exerciseConfigs);
                   const personalNote = exerciseConfigs[ex.id]?.personalNote ?? '';
+                  const visualOpen = Boolean(openVisualIds[ex.id]);
 
                   return (
                     <div
@@ -183,6 +195,25 @@ export function RoutineScienceView({
                               <strong>Técnica avanzada:</strong> {ex.advancedTechnique.description}
                             </p>
                           )}
+                          <div className="pt-1">
+                            <button
+                              type="button"
+                              onClick={() => toggleVisual(ex.id)}
+                              className={`h-8 px-3 rounded-xl text-[11px] font-semibold border inline-flex items-center gap-1.5 transition ${
+                                visualOpen
+                                  ? 'bg-rose-600 text-white border-rose-600'
+                                  : 'border-rose-300 dark:border-rose-500/40 bg-rose-50 dark:bg-rose-500/10 text-rose-700 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-500/20'
+                              }`}
+                            >
+                              <Eye className="h-3.5 w-3.5" />
+                              {visualOpen ? 'Ocultar gráfico' : 'Ver gráfico'}
+                              {visualOpen ? (
+                                <ChevronUp className="h-3.5 w-3.5" />
+                              ) : (
+                                <ChevronDown className="h-3.5 w-3.5" />
+                              )}
+                            </button>
+                          </div>
                         </div>
 
                         {/* Controls: Optional Toggle & Rest Selector */}
@@ -233,6 +264,13 @@ export function RoutineScienceView({
                           </label>
                         </div>
                       </div>
+
+                      {/* Optional Biomechanical Graphic Guide */}
+                      {visualOpen && (
+                        <div className="pt-1">
+                          <ExerciseIllustration exerciseId={ex.id} />
+                        </div>
+                      )}
 
                       {/* Personal Permanent Machine Note */}
                       <div className="flex items-center gap-2 pt-1">

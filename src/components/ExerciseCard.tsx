@@ -7,6 +7,7 @@ import {
   ChevronDown,
   ChevronUp,
   Clock,
+  Eye,
   Flame,
   Info,
   Minus,
@@ -30,6 +31,7 @@ import type {
 } from '../types';
 import type { LastExerciseReference } from '../utils/analytics';
 import { formatWeightKg } from '../utils/format';
+import { ExerciseIllustration } from './ExerciseIllustration';
 import { TempoGuide } from './TempoGuide';
 
 interface ExerciseCardProps {
@@ -75,6 +77,7 @@ export function ExerciseCard({
 }: ExerciseCardProps) {
   const [showDetails, setShowDetails] = useState(false);
   const [showTempoGuide, setShowTempoGuide] = useState(false);
+  const [showIllustration, setShowIllustration] = useState(false);
 
   const weightStep = exercise.bodyRegion === 'lower' ? 2.5 : 1;
   const completedCount = exerciseLog.sets.filter((s) => s.completed).length;
@@ -161,8 +164,21 @@ export function ExerciseCard({
           </button>
         </div>
 
-        {/* Quick tool pills: Visual Tempo Guide + Warm-up Sets */}
+        {/* Quick tool pills: Visual Form Graphic + Visual Tempo Guide + Warm-up Sets */}
         <div className="mt-3 flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setShowIllustration((v) => !v)}
+            className={`h-8 px-3 rounded-xl text-[11px] font-semibold border inline-flex items-center gap-1.5 transition ${
+              showIllustration
+                ? 'bg-rose-600 text-white border-rose-600'
+                : 'border-rose-300 dark:border-rose-500/40 bg-rose-50 dark:bg-rose-500/10 text-rose-700 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-500/20'
+            }`}
+          >
+            <Eye className="h-3.5 w-3.5" />
+            Cómo hacerlo
+          </button>
+
           <button
             type="button"
             onClick={() => setShowTempoGuide((v) => !v)}
@@ -201,6 +217,13 @@ export function ExerciseCard({
             </button>
           )}
         </div>
+
+        {/* Inline Exercise Form Illustration */}
+        {showIllustration && (
+          <div className="mt-3">
+            <ExerciseIllustration exerciseId={exercise.id} />
+          </div>
+        )}
 
         {/* Inline Visual Tempo Guide */}
         {showTempoGuide && (
@@ -310,6 +333,7 @@ export function ExerciseCard({
         {/* Collapsible Technical Guide */}
         {showDetails && (
           <div className="mt-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/80 dark:bg-zinc-950/60 p-3.5 space-y-2.5 text-xs animate-slide-up">
+            {!showIllustration && <ExerciseIllustration exerciseId={exercise.id} compact />}
             <div>
               <p className="font-semibold text-zinc-900 dark:text-white mb-0.5">Ejecución técnica</p>
               <p className="text-zinc-600 dark:text-zinc-300 leading-relaxed">{exercise.execution}</p>
