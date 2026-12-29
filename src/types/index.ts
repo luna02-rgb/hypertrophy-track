@@ -19,6 +19,15 @@ export interface AdvancedTechnique {
   description: string;
 }
 
+export interface ExerciseAlternative {
+  name: string;
+  equipmentLabel: string;
+  perSide?: boolean;
+  execution: string;
+  technicalNote: string;
+  visualId: string;
+}
+
 export interface ExerciseTemplate {
   id: string;
   dayId: DayId;
@@ -36,6 +45,7 @@ export interface ExerciseTemplate {
   execution: string;
   technicalNote?: string;
   advancedTechnique?: AdvancedTechnique;
+  alternative?: ExerciseAlternative;
   optional?: boolean;
   defaultEnabled?: boolean;
   supersetWithId?: string;
@@ -82,6 +92,7 @@ export interface ExerciseLog {
   exerciseId: string;
   sets: SetLog[];
   warmups?: WarmupSet[];
+  usingAlternative?: boolean;
   skipped?: boolean;
 }
 

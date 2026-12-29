@@ -2,6 +2,7 @@ import { useState } from 'react';
 import {
   Activity,
   AlertTriangle,
+  ArrowLeftRight,
   ArrowUpRight,
   Check,
   ChevronDown,
@@ -48,6 +49,7 @@ interface ExerciseCardProps {
   onAddSet: () => void;
   onRemoveSet: (setId: string) => void;
   onApplySuggestedWeight: (weightKg: number, reps: number) => void;
+  onToggleAlternative: () => void;
   onStartRestManually: () => void;
   onGenerateWarmups: () => void;
   onToggleWarmup: (warmupId: string) => void;
@@ -69,6 +71,7 @@ export function ExerciseCard({
   onAddSet,
   onRemoveSet,
   onApplySuggestedWeight,
+  onToggleAlternative,
   onStartRestManually,
   onGenerateWarmups,
   onToggleWarmup,
@@ -86,6 +89,20 @@ export function ExerciseCard({
   const rirHintLabel = isUpperStrength ? 'RIR 2 (fuerza)' : 'RIR 1-2';
   const warmups = exerciseLog.warmups ?? [];
   const hasWarmups = warmups.length > 0;
+  const usingAlt = Boolean(exerciseLog.usingAlternative && exercise.alternative);
+  const activeName =
+    usingAlt && exercise.alternative ? exercise.alternative.name : exercise.name;
+  const activeExecution =
+    usingAlt && exercise.alternative ? exercise.alternative.execution : exercise.execution;
+  const activeTechnicalNote =
+    usingAlt && exercise.alternative ? exercise.alternative.technicalNote : exercise.technicalNote;
+  const activePerSide =
+    usingAlt && exercise.alternative
+      ? Boolean(exercise.alternative.perSide)
+      : Boolean(exercise.perLeg);
+  const activeVisualId =
+    usingAlt && exercise.alternative ? exercise.alternative.visualId : exercise.id;
+  const altStationLabel = exercise.name.toLowerCase().includes('polea') ? 'polea' : 'máquina';
 
   return (
     <article
@@ -112,12 +129,18 @@ export function ExerciseCard({
               <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300">
                 {exercise.muscleDisplay}
               </span>
-              {exercise.perLeg && (
+              {activePerSide && (
                 <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300">
-                  Por pierna
+                  Por lado
                 </span>
               )}
-              {exercise.advancedTechnique && (
+              {usingAlt && (
+                <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-sky-500 text-white inline-flex items-center gap-1">
+                  <ArrowLeftRight className="h-3 w-3" />
+                  Reemplazo
+                </span>
+              )}
+              {exercise.advancedTechnique && !usingAlt && (
                 <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300">
                   {exercise.advancedTechnique.shortLabel}
                 </span>
@@ -130,13 +153,19 @@ export function ExerciseCard({
             </div>
 
             <h3 className="text-base sm:text-lg font-bold text-zinc-900 dark:text-white leading-snug">
-              {exercise.name}
+              {activeName}
             </h3>
+
+            {usingAlt && exercise.alternative && (
+              <p className="text-[11px] font-medium text-sky-700 dark:text-sky-300 mt-0.5">
+                {exercise.alternative.equipmentLabel} · Equivale a: {exercise.name}
+              </p>
+            )}
 
             <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-zinc-500 dark:text-zinc-400">
               <span className="font-medium text-zinc-700 dark:text-zinc-300">
                 {exercise.sets} series × {exercise.repMin}-{exercise.repMax} reps
-                {exercise.perLeg ? ' / pierna' : ''}
+                {activePerSide ? ' / lado' : ''}
               </span>
               <button
                 type="button"
@@ -164,8 +193,28 @@ export function ExerciseCard({
           </button>
         </div>
 
-        {/* Quick tool pills: Visual Form Graphic + Visual Tempo Guide + Warm-up Sets */}
+        {/* Quick tool pills: Alternative Swap + Visual Form Graphic + Visual Tempo Guide + Warm-up Sets */}
         <div className="mt-3 flex flex-wrap items-center gap-2">
+          {exercise.alternative && (
+            <button
+              type="button"
+              onClick={onToggleAlternative}
+              className={`h-8 px-3 rounded-xl text-[11px] font-semibold border inline-flex items-center gap-1.5 transition ${
+                usingAlt
+                  ? 'bg-sky-600 text-white border-sky-600'
+                  : 'border-sky-300 dark:border-sky-500/40 bg-sky-50 dark:bg-sky-500/10 text-sky-700 dark:text-sky-300 hover:bg-sky-100 dark:hover:bg-sky-500/20'
+              }`}
+              title={
+                usingAlt
+                  ? `Volver a ${exercise.name}`
+                  : `Reemplazar por ${exercise.alternative.name}`
+              }
+            >
+              <ArrowLeftRight className="h-3.5 w-3.5" />
+              {usingAlt ? `Volver a ${altStationLabel}` : '¿Ocupada? Reemplazo'}
+            </button>
+          )}
+
           <button
             type="button"
             onClick={() => setShowIllustration((v) => !v)}
@@ -221,7 +270,7 @@ export function ExerciseCard({
         {/* Inline Exercise Form Illustration */}
         {showIllustration && (
           <div className="mt-3">
-            <ExerciseIllustration exerciseId={exercise.id} />
+            <ExerciseIllustration exerciseId={activeVisualId} />
           </div>
         )}
 
@@ -333,18 +382,18 @@ export function ExerciseCard({
         {/* Collapsible Technical Guide */}
         {showDetails && (
           <div className="mt-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/80 dark:bg-zinc-950/60 p-3.5 space-y-2.5 text-xs animate-slide-up">
-            {!showIllustration && <ExerciseIllustration exerciseId={exercise.id} compact />}
+            {!showIllustration && <ExerciseIllustration exerciseId={activeVisualId} compact />}
             <div>
               <p className="font-semibold text-zinc-900 dark:text-white mb-0.5">Ejecución técnica</p>
-              <p className="text-zinc-600 dark:text-zinc-300 leading-relaxed">{exercise.execution}</p>
+              <p className="text-zinc-600 dark:text-zinc-300 leading-relaxed">{activeExecution}</p>
             </div>
-            {exercise.technicalNote && (
+            {activeTechnicalNote && (
               <div>
                 <p className="font-semibold text-rose-700 dark:text-rose-400 mb-0.5">Nota científica</p>
-                <p className="text-zinc-600 dark:text-zinc-300 leading-relaxed">{exercise.technicalNote}</p>
+                <p className="text-zinc-600 dark:text-zinc-300 leading-relaxed">{activeTechnicalNote}</p>
               </div>
             )}
-            {exercise.advancedTechnique && (
+            {exercise.advancedTechnique && !usingAlt && (
               <div className="rounded-lg bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/30 p-2.5">
                 <p className="font-semibold text-amber-800 dark:text-amber-300 flex items-center gap-1 mb-0.5">
                   <Sparkles className="h-3.5 w-3.5" />

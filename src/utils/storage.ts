@@ -211,7 +211,9 @@ export function buildHistoryCSVString(sessions: WorkoutSession[]): string {
             dateStr,
             day ? `${day.shortName} - ${day.title}` : session.dayId,
             durMin,
-            ex.name,
+            exLog.usingAlternative && ex.alternative
+              ? `${ex.alternative.name} (reemplazo de ${ex.name})`
+              : ex.name,
             ex.muscleDisplay,
             idx + 1,
             set.weightKg,

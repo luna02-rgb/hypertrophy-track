@@ -393,7 +393,14 @@ export function HistoryDataView({
                         <div key={exLog.exerciseId} className="space-y-1">
                           <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                             <span className="font-bold text-zinc-900 dark:text-white inline-flex flex-wrap items-center gap-1.5">
-                              {ex.name}
+                              {exLog.usingAlternative && ex.alternative
+                                ? ex.alternative.name
+                                : ex.name}
+                              {exLog.usingAlternative && ex.alternative && (
+                                <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-sky-500/15 text-sky-700 dark:text-sky-300">
+                                  Reemplazo
+                                </span>
+                              )}
                               {prMap[exLog.exerciseId] && (
                                 <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-amber-500 text-white inline-flex items-center gap-0.5">
                                   <Trophy className="h-2.5 w-2.5" />
@@ -527,7 +534,16 @@ export function HistoryDataView({
                       key={exLog.exerciseId}
                       className="rounded-xl border border-zinc-200 dark:border-zinc-800 p-3 space-y-2"
                     >
-                      <p className="text-xs font-bold text-zinc-900 dark:text-white">{ex.name}</p>
+                      <p className="text-xs font-bold text-zinc-900 dark:text-white flex flex-wrap items-center gap-1.5">
+                        {exLog.usingAlternative && ex.alternative
+                          ? ex.alternative.name
+                          : ex.name}
+                        {exLog.usingAlternative && ex.alternative && (
+                          <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-sky-500/15 text-sky-700 dark:text-sky-300">
+                            Reemplazo
+                          </span>
+                        )}
+                      </p>
                       <div className="space-y-1.5">
                         {exLog.sets.map((s, idx) => (
                           <div key={s.id} className="grid grid-cols-4 gap-2 items-center text-xs">

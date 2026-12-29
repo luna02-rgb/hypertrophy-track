@@ -140,6 +140,15 @@ export const ROUTINE_DAYS: WorkoutDayTemplate[] = [
           'Pies al ancho de caderas en zona media-alta de la plataforma, espalda baja apoyada, flexión profunda controlada sin despegar el glúteo del asiento y extensión sin bloquear rodillas.',
         technicalNote:
           'Asegura Frecuencia 2 en cuádriceps (Schoenfeld et al., 2016) con 3 series eficientes por ejercicio (Bernárdez-Vázquez et al., 2022).',
+        alternative: {
+          name: 'Sentadilla Goblet con Mancuerna (Talones Elevados)',
+          equipmentLabel: 'Sin máquina · Mancuerna + discos bajo talones',
+          execution:
+            'Sujeta una mancuerna pegada al pecho con los talones sobre dos discos bajos; desciende profundo con el torso erguido y empuja sin bloquear las rodillas.',
+          technicalNote:
+            'Reemplazo equivalente para cuádriceps y glúteos manteniendo el mismo patrón de flexión profunda de rodilla y cadera.',
+          visualId: 'alt-prensa-piernas',
+        },
       },
       {
         id: 'curl-femoral',
@@ -163,6 +172,15 @@ export const ROUTINE_DAYS: WorkoutDayTemplate[] = [
           shortLabel: 'Drop Set',
           description:
             'Uso opcional y puntual en la última serie (-20% peso) para ahorrar tiempo o romper mesetas, no obligatorio cada semana (Krzysztofik et al., 2019).',
+        },
+        alternative: {
+          name: 'Curl Femoral con Mancuerna en Banco',
+          equipmentLabel: 'Sin máquina · Banco plano + mancuerna',
+          execution:
+            'Acostada boca abajo en un banco plano, sujeta una mancuerna entre los pies, flexiona rodillas hacia los glúteos sin despegar la cadera y baja en ~2 s.',
+          technicalNote:
+            'Cumple exactamente la misma función de flexión de rodilla monoarticular para isquiotibiales cuando la máquina está ocupada.',
+          visualId: 'alt-curl-femoral',
         },
       },
     ],
@@ -193,6 +211,15 @@ export const ROUTINE_DAYS: WorkoutDayTemplate[] = [
           'Agarre ligeramente más abierto que los hombros, muslos fijos bajo rodillos, tracciona llevando codos hacia abajo y atrás hasta acercar la barra a la parte superior del pecho; retorno controlado hasta estirar completo.',
         technicalNote:
           'Rango de 6–10 reps (RIR 2) con concéntrica firme para priorizar ganancia de fuerza en tren superior (Bernárdez-Vázquez et al., 2022; Krzysztofik et al., 2019).',
+        alternative: {
+          name: 'Dominadas Asistidas con Banda',
+          equipmentLabel: 'Sin polea · Barra fija + banda elástica',
+          execution:
+            'Coloca una banda elástica en la barra bajo la rodilla o pie, agarre más ancho que hombros y tracciona llevando el pecho hacia la barra; baja en ~2 s hasta estirar.',
+          technicalNote:
+            'Mismo patrón de tracción vertical para dorsales y espalda alta con intensidad ajustable mediante el grosor de la banda.',
+          visualId: 'alt-jalon-pecho',
+        },
       },
       {
         id: 'press-inclinado',
@@ -260,6 +287,15 @@ export const ROUTINE_DAYS: WorkoutDayTemplate[] = [
         optional: true,
         defaultEnabled: false,
         supersetWithId: 'elevaciones-laterales',
+        alternative: {
+          name: 'Curl de Bíceps con Mancuernas',
+          equipmentLabel: 'Sin polea · Mancuernas',
+          execution:
+            'De pie con codos pegados a las costillas, flexiona ambos antebrazos girando ligeramente la muñeca arriba y desciende en ~2 s sin balancear el tronco.',
+          technicalNote:
+            'Reemplazo directo para bíceps sin depender de la estación de poleas.',
+          visualId: 'alt-curl-biceps',
+        },
       },
     ],
   },
@@ -308,6 +344,16 @@ export const ROUTINE_DAYS: WorkoutDayTemplate[] = [
           'Ajusta el respaldo para alinear el eje de la rodilla con la máquina, extiende de forma controlada apretando cuádriceps arriba y baja en ~2 segundos.',
         technicalNote:
           'Ejercicio fijo clave: el recto femoral es un músculo biarticular que requiere aislamiento monoarticular para hipertrofia completa y alcanza 10 series semanales (Bernárdez-Vázquez et al., 2022; Schoenfeld et al., 2017).',
+        alternative: {
+          name: 'Zancada Corta con Mancuernas (Torso Erguido)',
+          equipmentLabel: 'Sin máquina · Mancuernas',
+          perSide: true,
+          execution:
+            'Da un paso moderado con el torso totalmente erguido, flexiona permitiendo que la rodilla delantera avance con control y empuja fuerte con el cuádriceps al subir.',
+          technicalNote:
+            'Mantiene el estímulo dominante en cuádriceps cuando la máquina de extensión está ocupada.',
+          visualId: 'alt-extension-cuadriceps',
+        },
       },
       {
         id: 'curl-femoral-d3',
@@ -326,6 +372,15 @@ export const ROUTINE_DAYS: WorkoutDayTemplate[] = [
           'Ajusta el respaldo y el rodillo sobre los tobillos con el muslo bien fijado; flexiona con control hasta el final del recorrido y regresa en ~2 segundos sin dejar caer las placas.',
         technicalNote:
           'Completa Frecuencia 2 y 10 series semanales en isquiotibiales (Schoenfeld et al., 2016, 2017). Si no hay máquina sentada, usa la variante acostada.',
+        alternative: {
+          name: 'Curl Femoral Deslizante o con Fitball',
+          equipmentLabel: 'Sin máquina · Colchoneta + sliders/toalla o fitball',
+          execution:
+            'Acostada boca arriba, eleva la cadera en puente, desliza los talones hacia los glúteos manteniendo la pelvis arriba y vuelve lento en ~2 s.',
+          technicalNote:
+            'Excelente alternativa de flexión de rodilla en estiramiento para sostener Frecuencia 2 en isquiotibiales sin máquina.',
+          visualId: 'alt-curl-femoral-d3',
+        },
       },
       {
         id: 'patada-gluteo',
@@ -350,6 +405,16 @@ export const ROUTINE_DAYS: WorkoutDayTemplate[] = [
           shortLabel: 'Excéntrica 2–3s',
           description:
             'Regreso controlado de ~2 s (o 3 s puntual para mayor control motor) sin comprometer repeticiones totales (Krzysztofik et al., 2019).',
+        },
+        alternative: {
+          name: 'Patada de Glúteo en Cuadrupedia (Banda / Mancuerna)',
+          equipmentLabel: 'Sin polea · Colchoneta + banda o mancuerna',
+          perSide: true,
+          execution:
+            'Apoya manos y rodillas con espalda neutra, coloca una banda sobre rodillas o mancuerna en la corva y extiende la pierna atrás y arriba apretando el glúteo.',
+          technicalNote:
+            'Aísla la extensión de cadera del glúteo mayor sin necesidad de polea baja ni tobillera.',
+          visualId: 'alt-patada-gluteo',
         },
       },
     ],
@@ -380,6 +445,16 @@ export const ROUTINE_DAYS: WorkoutDayTemplate[] = [
           'Rodillas semiflexionadas, pecho erguido, tira del agarre hacia el abdomen juntando escápulas al final y extiende de forma controlada.',
         technicalNote:
           'Segundo estímulo semanal de tracción en rango de fuerza (6–10 reps, RIR 2).',
+        alternative: {
+          name: 'Remo Unilateral con Mancuerna en Banco',
+          equipmentLabel: 'Sin polea · Banco plano + mancuerna',
+          perSide: true,
+          execution:
+            'Apoya mano y rodilla contrarias en banco plano con espalda recta; lleva el codo hacia la cadera apretando escápula y baja en ~2 s hasta estirar.',
+          technicalNote:
+            'Reemplazo de tracción horizontal para espalda media sin usar la polea baja.',
+          visualId: 'alt-remo-sentado',
+        },
       },
       {
         id: 'press-pecho-d4',
@@ -398,6 +473,15 @@ export const ROUTINE_DAYS: WorkoutDayTemplate[] = [
           'Escápulas retraídas contra el respaldo, empuja con firmeza al frente manteniendo codos a ~45° y desciende en ~2 segundos con control.',
         technicalNote:
           'Equilibra el tren superior dando Frecuencia 2 y 6 series semanales al empuje de pecho (Schoenfeld et al., 2016, 2017).',
+        alternative: {
+          name: 'Press Plano con Mancuernas en Banco',
+          equipmentLabel: 'Sin máquina · Banco plano + mancuernas',
+          execution:
+            'Tumbada en banco plano con escápulas retraídas, desciende mancuernas controladas con codos a ~45° y empuja firme arriba sin chocarlas.',
+          technicalNote:
+            'Mismo patrón de empuje horizontal para sostener Frecuencia 2 y fuerza en pecho cuando la máquina está ocupada.',
+          visualId: 'alt-press-pecho-d4',
+        },
       },
       {
         id: 'press-militar',
@@ -439,6 +523,15 @@ export const ROUTINE_DAYS: WorkoutDayTemplate[] = [
             'Superserie antagonista con Curl de Bíceps en Polea (3 series × 10-12 reps, descansando 90 s tras completar ambos) (Krzysztofik et al., 2019).',
         },
         supersetWithId: 'curl-biceps-d4',
+        alternative: {
+          name: 'Extensión de Tríceps Copa con Mancuerna',
+          equipmentLabel: 'Sin polea · 1 mancuerna',
+          execution:
+            'Sujeta una mancuerna sobre la cabeza con ambas manos, codos cerrados apuntando al frente; baja controlado detrás de la cabeza y extiende firme.',
+          technicalNote:
+            'Excelente estímulo en estiramiento para la cabeza larga del tríceps sin usar polea alta.',
+          visualId: 'alt-extension-triceps',
+        },
       },
       {
         id: 'curl-biceps-d4',
@@ -465,6 +558,15 @@ export const ROUTINE_DAYS: WorkoutDayTemplate[] = [
         optional: true,
         defaultEnabled: true,
         supersetWithId: 'extension-triceps',
+        alternative: {
+          name: 'Curl de Bíceps con Mancuernas',
+          equipmentLabel: 'Sin polea · Mancuernas',
+          execution:
+            'De pie con codos pegados a las costillas, flexiona ambos antebrazos con control contrayendo bíceps y desciende en ~2 s sin balancear la cadera.',
+          technicalNote:
+            'Sustituto directo de la polea baja para mantener la superserie antagonista con tríceps.',
+          visualId: 'alt-curl-biceps',
+        },
       },
     ],
   },

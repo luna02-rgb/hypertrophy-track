@@ -909,6 +909,370 @@ function ExerciseScene({
         </g>
       );
     }
+
+    case 'alt-prensa-piernas': {
+      const ankle: Pt = [88, 139];
+      const knee: Pt = peak ? [94, 102] : [118, 114];
+      const hip: Pt = peak ? [88, 72] : [74, 114];
+      const shoulder: Pt = peak ? [94, 40] : [98, 76];
+      const head: Pt = peak ? [96, 24] : [104, 60];
+      const db: Pt = peak ? [110, 48] : [114, 84];
+      return (
+        <g>
+          <Floor />
+          {/* Elevated heel plate */}
+          <rect x={76} y={141} width={22} height={7} rx={1.5} fill={EQUIP_FILL} stroke={EQUIP_STROKE} strokeWidth={1.2} />
+
+          {/* Legs */}
+          <Limb from={ankle} to={knee} width={10} />
+          <Limb from={knee} to={hip} width={13} />
+          <MuscleSeg from={[hip[0] + 4, hip[1] + 2]} to={[knee[0] - 2, knee[1] - 3]} width={5.5} peak={peak} />
+          <MuscleBlob cx={hip[0] - 4} cy={hip[1] + 3} rx={8.5} ry={6.5} peak={peak} />
+          <Limb from={ankle} to={[ankle[0] + 14, 145]} width={6} />
+
+          {/* Torso & Goblet Dumbbell */}
+          <Limb from={hip} to={shoulder} width={15} />
+          <Head at={head} r={9} />
+          <Limb from={shoulder} to={db} width={7.5} opacity={0.85} />
+          <DumbbellIcon at={db} angle={90} />
+          <Joint at={hip} />
+          <Joint at={knee} />
+
+          {!peak ? (
+            <MotionArrow d="M 134 102 L 134 72" markerId={markerId} />
+          ) : (
+            <AlignmentGuide from={[64, 148]} to={[108, 148]} label="Talón alto" labelAt={[48, 140]} />
+          )}
+        </g>
+      );
+    }
+
+    case 'alt-curl-femoral': {
+      const head: Pt = [36, 74];
+      const shoulder: Pt = [54, 86];
+      const hip: Pt = [96, 88];
+      const knee: Pt = [132, 90];
+      const ankle: Pt = peak ? [116, 52] : [166, 90];
+      return (
+        <g>
+          <Floor />
+          {/* Flat bench */}
+          <rect x={26} y={92} width={116} height={9} rx={2} fill={EQUIP_FILL} stroke={EQUIP_STROKE} strokeWidth={1.2} />
+          <rect x={36} y={101} width={6} height={47} fill={EQUIP_STROKE} opacity={0.75} />
+          <rect x={122} y={101} width={6} height={47} fill={EQUIP_STROKE} opacity={0.75} />
+
+          {/* Body prone */}
+          <Limb from={shoulder} to={hip} width={14} />
+          <Limb from={shoulder} to={[44, 106]} width={6.5} opacity={0.75} />
+          <Limb from={hip} to={knee} width={12.5} />
+          <MuscleSeg from={[hip[0] + 4, hip[1] - 6]} to={[knee[0] - 4, knee[1] - 6]} width={5.5} peak={peak} />
+          <Limb from={knee} to={ankle} width={9.5} />
+          <Head at={head} r={9} />
+          <Joint at={knee} />
+
+          {/* Dumbbell held between feet */}
+          <DumbbellIcon at={ankle} angle={peak ? 20 : 90} />
+
+          {!peak ? (
+            <MotionArrow d="M 162 70 Q 148 48 128 48" markerId={markerId} />
+          ) : (
+            <AlignmentGuide from={[80, 74]} to={[112, 74]} label="Cadera fija" labelAt={[94, 68]} />
+          )}
+        </g>
+      );
+    }
+
+    case 'alt-jalon-pecho': {
+      const barY = 26;
+      const headY = peak ? 22 : 56;
+      const torsoTopY = peak ? 38 : 70;
+      const elbowL: Pt = peak ? [62, 60] : [68, 44];
+      const elbowR: Pt = peak ? [128, 60] : [122, 44];
+      const handL: Pt = [58, barY];
+      const handR: Pt = [132, barY];
+      const kneeY = peak ? 98 : 124;
+      return (
+        <g>
+          <Floor />
+          {/* Pull-up bar */}
+          <rect x={36} y={24} width={118} height={5} rx={2} fill={EQUIP_STROKE} />
+          <rect x={36} y={24} width={5} height={124} fill={EQUIP_STROKE} opacity={0.45} />
+          <rect x={149} y={24} width={5} height={124} fill={EQUIP_STROKE} opacity={0.45} />
+
+          {/* Assisted resistance band loop */}
+          <path
+            d={`M 95 29 Q 84 ${kneeY - 12} 95 ${kneeY} Q 106 ${kneeY - 12} 95 29`}
+            fill="none"
+            stroke={GUIDE_COLOR}
+            strokeWidth={2.2}
+            strokeDasharray="4 2"
+            opacity={0.9}
+          />
+
+          {/* Torso & legs */}
+          <Limb from={[84, torsoTopY + 42]} to={[82, kneeY]} width={9} opacity={0.75} />
+          <Limb from={[106, torsoTopY + 42]} to={[108, kneeY]} width={9} opacity={0.75} />
+          <rect x={76} y={torsoTopY} width={38} height={44} rx={12} fill={BODY_COLOR} opacity={0.92} />
+          <MuscleBlob cx={79} cy={torsoTopY + 18} rx={6} ry={13} rotate={-10} peak={peak} />
+          <MuscleBlob cx={111} cy={torsoTopY + 18} rx={6} ry={13} rotate={10} peak={peak} />
+
+          {/* Arms */}
+          <Limb from={[76, torsoTopY + 4]} to={elbowL} width={8} />
+          <Limb from={elbowL} to={handL} width={6.8} />
+          <Limb from={[114, torsoTopY + 4]} to={elbowR} width={8} />
+          <Limb from={elbowR} to={handR} width={6.8} />
+          <Head at={[95, headY]} r={9.5} />
+
+          {!peak ? (
+            <MotionArrow d="M 164 82 L 164 46" markerId={markerId} />
+          ) : (
+            <AlignmentGuide from={[52, 66]} to={[138, 66]} label="Banda elástica" labelAt={[95, 138]} />
+          )}
+        </g>
+      );
+    }
+
+    case 'alt-curl-biceps': {
+      const shoulder: Pt = [90, 54];
+      const elbow: Pt = [92, 84];
+      const hand: Pt = peak ? [108, 54] : [98, 114];
+      return (
+        <g>
+          <Floor />
+          {/* Standing body facing right */}
+          <Limb from={[86, 92]} to={[82, 144]} width={10} opacity={0.8} />
+          <Limb from={[90, 92]} to={[98, 144]} width={10} />
+          <Limb from={[88, 90]} to={shoulder} width={14.5} />
+          <Head at={[90, 36]} r={9.5} />
+
+          {/* Pinned upper arm + biceps highlight */}
+          <Limb from={shoulder} to={elbow} width={8.5} />
+          <MuscleSeg from={[shoulder[0] + 5, shoulder[1] + 5]} to={[elbow[0] + 5, elbow[1] - 4]} width={5} peak={peak} />
+          <Limb from={elbow} to={hand} width={7} />
+          <Joint at={elbow} r={3.8} color={GUIDE_COLOR} />
+          <DumbbellIcon at={hand} angle={peak ? 15 : 0} />
+
+          {!peak ? (
+            <MotionArrow d="M 122 102 Q 130 78 118 56" markerId={markerId} />
+          ) : (
+            <AlignmentGuide from={[62, 84]} to={[84, 84]} label="Codo fijo" labelAt={[54, 80]} />
+          )}
+        </g>
+      );
+    }
+
+    case 'alt-extension-cuadriceps': {
+      const rearFoot: Pt = [60, 144];
+      const rearKnee: Pt = peak ? [74, 132] : [74, 108];
+      const frontFoot: Pt = [124, 144];
+      const frontKnee: Pt = peak ? [130, 104] : [116, 108];
+      const hip: Pt = peak ? [94, 102] : [94, 72];
+      const shoulder: Pt = peak ? [96, 68] : [96, 40];
+      const head: Pt = peak ? [98, 52] : [98, 25];
+      const db: Pt = peak ? [98, 110] : [96, 82];
+      return (
+        <g>
+          <Floor />
+          {/* Rear leg (dimmer) */}
+          <Limb from={rearFoot} to={rearKnee} width={9} opacity={0.55} />
+          <Limb from={rearKnee} to={hip} width={11} opacity={0.55} />
+
+          {/* Front leg */}
+          <Limb from={frontFoot} to={frontKnee} width={10} />
+          <Limb from={frontKnee} to={hip} width={13} />
+          <MuscleSeg from={[hip[0] + 4, hip[1] + 2]} to={[frontKnee[0] - 2, frontKnee[1] - 4]} width={5.5} peak={peak} />
+          <Limb from={frontFoot} to={[frontFoot[0] + 13, frontFoot[1]]} width={6} />
+
+          {/* Upright torso & dumbbell */}
+          <Limb from={hip} to={shoulder} width={14.5} />
+          <Head at={head} r={9} />
+          <Limb from={shoulder} to={db} width={7.5} opacity={0.85} />
+          <DumbbellIcon at={db} />
+          <Joint at={hip} />
+          <Joint at={frontKnee} />
+
+          {!peak ? (
+            <MotionArrow d="M 142 74 L 142 102" markerId={markerId} />
+          ) : (
+            <AlignmentGuide from={[76, 54]} to={[76, 102]} label="Torso erguido" labelAt={[52, 68]} />
+          )}
+        </g>
+      );
+    }
+
+    case 'alt-curl-femoral-d3': {
+      const head: Pt = [32, 134];
+      const shoulder: Pt = [52, 141];
+      const hip: Pt = peak ? [94, 104] : [96, 118];
+      const knee: Pt = peak ? [122, 92] : [132, 124];
+      const heel: Pt = peak ? [132, 138] : [164, 138];
+      return (
+        <g>
+          <Floor />
+          {/* Sliders / pads under heels */}
+          <rect x={heel[0] - 10} y={140} width={20} height={6} rx={2} fill={GUIDE_COLOR} opacity={0.85} />
+
+          {/* Body supine bridge */}
+          <Limb from={shoulder} to={hip} width={14} />
+          <Limb from={hip} to={knee} width={12.5} />
+          <MuscleSeg from={[hip[0] + 4, hip[1] + 4]} to={[knee[0] - 2, knee[1] + 5]} width={5.5} peak={peak} />
+          <Limb from={knee} to={heel} width={9.5} />
+          <Head at={head} r={9} />
+          <Joint at={hip} />
+          <Joint at={knee} />
+
+          {!peak ? (
+            <MotionArrow d="M 164 128 L 136 128" markerId={markerId} />
+          ) : (
+            <AlignmentGuide from={[52, 104]} to={[116, 104]} label="Cadera alta" labelAt={[78, 92]} />
+          )}
+        </g>
+      );
+    }
+
+    case 'alt-patada-gluteo': {
+      const shoulder: Pt = [122, 102];
+      const hand: Pt = [124, 144];
+      const head: Pt = [138, 90];
+      const hip: Pt = [80, 102];
+      const supportKnee: Pt = [82, 144];
+      const kickKnee: Pt = peak ? [50, 92] : [74, 136];
+      const kickAnkle: Pt = peak ? [26, 76] : [54, 138];
+      return (
+        <g>
+          <Floor />
+          {/* Supporting arm & leg */}
+          <Limb from={shoulder} to={hand} width={7.5} opacity={0.8} />
+          <Limb from={hip} to={supportKnee} width={11} opacity={0.6} />
+          <Limb from={supportKnee} to={[64, 144]} width={8} opacity={0.6} />
+
+          {/* Working leg */}
+          <Limb from={hip} to={kickKnee} width={12} />
+          <Limb from={kickKnee} to={kickAnkle} width={9} />
+          <MuscleBlob cx={hip[0] - 4} cy={hip[1] + 2} rx={10} ry={7.5} rotate={-15} peak={peak} />
+
+          {/* Neutral torso */}
+          <Limb from={hip} to={shoulder} width={14.5} />
+          <Head at={head} r={9} />
+          <Joint at={hip} />
+
+          {/* Optional band indicator */}
+          <line x1={hip[0] - 2} y1={hip[1] + 8} x2={kickKnee[0]} y2={kickKnee[1] + 4} stroke={GUIDE_COLOR} strokeWidth={2} strokeDasharray="3 2" opacity={0.8} />
+
+          {!peak ? (
+            <MotionArrow d="M 52 124 Q 36 108 32 86" markerId={markerId} />
+          ) : (
+            <AlignmentGuide from={[78, 88]} to={[124, 88]} label="Espalda neutra" labelAt={[102, 80]} />
+          )}
+        </g>
+      );
+    }
+
+    case 'alt-remo-sentado': {
+      const hip: Pt = [78, 72];
+      const shoulder: Pt = [118, 66];
+      const head: Pt = [132, 58];
+      const elbow: Pt = peak ? [88, 56] : [118, 92];
+      const hand: Pt = peak ? [94, 78] : [118, 118];
+      return (
+        <g>
+          <Floor />
+          {/* Flat bench */}
+          <rect x={64} y={104} width={76} height={9} rx={2} fill={EQUIP_FILL} stroke={EQUIP_STROKE} strokeWidth={1.2} />
+          <rect x={72} y={113} width={6} height={35} fill={EQUIP_STROKE} opacity={0.75} />
+          <rect x={124} y={113} width={6} height={35} fill={EQUIP_STROKE} opacity={0.75} />
+
+          {/* Support limbs on bench & floor */}
+          <Limb from={[76, 76]} to={[68, 144]} width={10} opacity={0.75} />
+          <Limb from={[84, 76]} to={[104, 102]} width={10} opacity={0.6} />
+          <Limb from={[120, 68]} to={[130, 102]} width={7} opacity={0.7} />
+
+          {/* Neutral torso & back glow */}
+          <Limb from={hip} to={shoulder} width={15} />
+          <MuscleBlob cx={shoulder[0] - 14} cy={shoulder[1] + 4} rx={12} ry={6.5} rotate={-8} peak={peak} />
+          <Head at={head} r={9} />
+
+          {/* Pulling arm + dumbbell */}
+          <Limb from={shoulder} to={elbow} width={8.5} />
+          <Limb from={elbow} to={hand} width={7} />
+          <DumbbellIcon at={hand} angle={peak ? -10 : 0} />
+          <Joint at={elbow} />
+
+          {!peak ? (
+            <MotionArrow d="M 100 112 L 90 82" markerId={markerId} />
+          ) : (
+            <AlignmentGuide from={[72, 54]} to={[120, 48]} label="Espalda recta" labelAt={[92, 40]} />
+          )}
+        </g>
+      );
+    }
+
+    case 'alt-press-pecho-d4': {
+      const head: Pt = [38, 82];
+      const shoulder: Pt = [56, 90];
+      const hip: Pt = [98, 92];
+      const knee: Pt = [126, 96];
+      const ankle: Pt = [132, 144];
+      const elbow: Pt = peak ? [58, 60] : [58, 106];
+      const hand: Pt = peak ? [58, 34] : [60, 74];
+      return (
+        <g>
+          <Floor />
+          {/* Flat bench */}
+          <rect x={28} y={96} width={90} height={9} rx={2} fill={EQUIP_FILL} stroke={EQUIP_STROKE} strokeWidth={1.2} />
+          <rect x={38} y={105} width={6} height={43} fill={EQUIP_STROKE} opacity={0.75} />
+          <rect x={102} y={105} width={6} height={43} fill={EQUIP_STROKE} opacity={0.75} />
+
+          {/* Body supine */}
+          <Limb from={ankle} to={knee} width={9.5} />
+          <Limb from={knee} to={hip} width={12} />
+          <Limb from={shoulder} to={hip} width={15} />
+          <MuscleBlob cx={shoulder[0] + 10} cy={shoulder[1] - 4} rx={10} ry={6.5} peak={peak} />
+          <Head at={head} r={9} />
+
+          {/* Arm & Dumbbell */}
+          <Limb from={shoulder} to={elbow} width={8.5} />
+          <Limb from={elbow} to={hand} width={7} />
+          <DumbbellIcon at={hand} />
+          <Joint at={elbow} />
+
+          {!peak ? (
+            <MotionArrow d="M 78 72 L 78 40" markerId={markerId} />
+          ) : (
+            <AlignmentGuide from={[58, 34]} to={[58, 86]} label="Codos 45°" labelAt={[86, 56]} />
+          )}
+        </g>
+      );
+    }
+
+    case 'alt-extension-triceps': {
+      const shoulder: Pt = [92, 66];
+      const elbow: Pt = [94, 40];
+      const hand: Pt = peak ? [94, 16] : [70, 56];
+      return (
+        <g>
+          <Floor />
+          {/* Standing body facing right */}
+          <Limb from={[90, 102]} to={[84, 144]} width={10} opacity={0.8} />
+          <Limb from={[94, 102]} to={[102, 144]} width={10} />
+          <Limb from={[92, 100]} to={shoulder} width={14.5} />
+          <Head at={[96, 50]} r={9} />
+
+          {/* Overhead upper arm + triceps highlight */}
+          <Limb from={shoulder} to={elbow} width={8.5} />
+          <MuscleSeg from={[shoulder[0] - 5, shoulder[1] - 4]} to={[elbow[0] - 5, elbow[1] + 5]} width={5} peak={peak} />
+          <Limb from={elbow} to={hand} width={7} />
+          <Joint at={elbow} r={3.8} color={GUIDE_COLOR} />
+          <DumbbellIcon at={hand} angle={peak ? 90 : 35} />
+
+          {!peak ? (
+            <MotionArrow d="M 66 42 Q 72 20 86 16" markerId={markerId} />
+          ) : (
+            <AlignmentGuide from={[104, 40]} to={[128, 40]} label="Codos cerrados" labelAt={[134, 34]} />
+          )}
+        </g>
+      );
+    }
   }
 }
 

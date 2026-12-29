@@ -158,7 +158,8 @@ export function formatSetsSummary(log: ExerciseLog | undefined): string {
 
 export function getLastExerciseReference(
   exerciseId: string,
-  sessions: WorkoutSession[]
+  sessions: WorkoutSession[],
+  usingAlternative = false
 ): LastExerciseReference | null {
   const sorted = [...sessions].sort(
     (a, b) => new Date(b.completedAt).getTime() - new Date(a.completedAt).getTime()
@@ -167,6 +168,7 @@ export function getLastExerciseReference(
   for (const session of sorted) {
     const exLog = session.exercises.find((e) => e.exerciseId === exerciseId);
     if (!exLog || exLog.skipped) continue;
+    if (Boolean(exLog.usingAlternative) !== usingAlternative) continue;
     const done = exLog.sets.filter((s) => s.completed && s.reps > 0);
     if (done.length === 0) continue;
     return {
@@ -189,7 +191,12 @@ export function getExerciseHistoryByWeek(
     const matchingLogs: { log: ExerciseLog; completedAt: string }[] = [];
     for (const session of week.sessions) {
       const found = session.exercises.find((e) => e.exerciseId === exerciseId);
-      if (found && !found.skipped && found.sets.some((s) => s.completed && s.reps > 0)) {
+      if (
+        found &&
+        !found.skipped &&
+        !found.usingAlternative &&
+        found.sets.some((s) => s.completed && s.reps > 0)
+      ) {
         matchingLogs.push({ log: found, completedAt: session.completedAt });
       }
     }

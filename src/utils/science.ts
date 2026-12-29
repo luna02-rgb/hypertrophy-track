@@ -327,7 +327,8 @@ export function generateWarmupSets(
 export function computeExercisePRs(
   exerciseId: string,
   sessions: WorkoutSession[],
-  excludeSessionId?: string
+  excludeSessionId?: string,
+  usingAlternative = false
 ): ExercisePersonalRecords {
   let bestWeightKg = 0;
   let bestWeightDate: string | null = null;
@@ -344,6 +345,7 @@ export function computeExercisePRs(
   for (const session of sorted) {
     const exLog = session.exercises.find((e) => e.exerciseId === exerciseId);
     if (!exLog || exLog.skipped) continue;
+    if (Boolean(exLog.usingAlternative) !== usingAlternative) continue;
     const done = exLog.sets.filter((s) => s.completed && s.reps > 0);
     if (done.length === 0) continue;
 
@@ -458,12 +460,13 @@ export function detectSessionPRs(
   for (const exLog of session.exercises) {
     const ex = ALL_EXERCISES.find((e) => e.id === exLog.exerciseId);
     if (!ex) continue;
-    const hist = computeExercisePRs(ex.id, priorSessions);
+    const isAlt = Boolean(exLog.usingAlternative && ex.alternative);
+    const hist = computeExercisePRs(ex.id, priorSessions, undefined, isAlt);
     const live = detectLivePRs(exLog, hist);
     if (live.hasAnyPR) {
       results.push({
         exerciseId: ex.id,
-        exerciseName: ex.name,
+        exerciseName: isAlt && ex.alternative ? ex.alternative.name : ex.name,
         badges: live.badges,
       });
     }
@@ -491,7 +494,7 @@ export function analyzeStagnationAndDeload(
     const logs: { log: ExerciseLog; maxWeight: number; best1RM: number; rir0Count: number; doneCount: number }[] = [];
     for (const s of sorted) {
       const found = s.exercises.find((e) => e.exerciseId === ex.id);
-      if (!found || found.skipped) continue;
+      if (!found || found.skipped || found.usingAlternative) continue;
       const done = found.sets.filter((st) => st.completed && st.reps > 0);
       if (done.length === 0) continue;
       logs.push({

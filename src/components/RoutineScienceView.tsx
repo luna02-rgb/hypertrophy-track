@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import {
+  ArrowLeftRight,
   BookOpen,
   ChevronDown,
   ChevronUp,
@@ -37,9 +38,14 @@ export function RoutineScienceView({
   onResetExerciseConfigs,
 }: RoutineScienceViewProps) {
   const [openVisualIds, setOpenVisualIds] = useState<Record<string, boolean>>({});
+  const [openAltIds, setOpenAltIds] = useState<Record<string, boolean>>({});
 
   const toggleVisual = (exerciseId: string) => {
     setOpenVisualIds((prev) => ({ ...prev, [exerciseId]: !prev[exerciseId] }));
+  };
+
+  const toggleAlt = (exerciseId: string) => {
+    setOpenAltIds((prev) => ({ ...prev, [exerciseId]: !prev[exerciseId] }));
   };
 
   return (
@@ -149,6 +155,7 @@ export function RoutineScienceView({
                   const restSec = getEffectiveRestSec(ex, exerciseConfigs);
                   const personalNote = exerciseConfigs[ex.id]?.personalNote ?? '';
                   const visualOpen = Boolean(openVisualIds[ex.id]);
+                  const altOpen = Boolean(openAltIds[ex.id]);
 
                   return (
                     <div
@@ -195,7 +202,7 @@ export function RoutineScienceView({
                               <strong>Técnica avanzada:</strong> {ex.advancedTechnique.description}
                             </p>
                           )}
-                          <div className="pt-1">
+                          <div className="pt-1 flex flex-wrap items-center gap-2">
                             <button
                               type="button"
                               onClick={() => toggleVisual(ex.id)}
@@ -213,6 +220,20 @@ export function RoutineScienceView({
                                 <ChevronDown className="h-3.5 w-3.5" />
                               )}
                             </button>
+                            {ex.alternative && (
+                              <button
+                                type="button"
+                                onClick={() => toggleAlt(ex.id)}
+                                className={`h-8 px-3 rounded-xl text-[11px] font-semibold border inline-flex items-center gap-1.5 transition ${
+                                  altOpen
+                                    ? 'bg-sky-600 text-white border-sky-600'
+                                    : 'border-sky-300 dark:border-sky-500/40 bg-sky-50 dark:bg-sky-500/10 text-sky-700 dark:text-sky-300 hover:bg-sky-100 dark:hover:bg-sky-500/20'
+                                }`}
+                              >
+                                <ArrowLeftRight className="h-3.5 w-3.5" />
+                                {altOpen ? 'Ocultar reemplazo' : 'Si está ocupada'}
+                              </button>
+                            )}
                           </div>
                         </div>
 
@@ -269,6 +290,33 @@ export function RoutineScienceView({
                       {visualOpen && (
                         <div className="pt-1">
                           <ExerciseIllustration exerciseId={ex.id} />
+                        </div>
+                      )}
+
+                      {/* Optional In-Place Alternative Preview */}
+                      {altOpen && ex.alternative && (
+                        <div className="rounded-xl border border-sky-300/60 dark:border-sky-500/35 bg-sky-50/60 dark:bg-sky-500/[0.06] p-3.5 space-y-2.5 animate-slide-up">
+                          <div className="space-y-1">
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-sky-600 text-white inline-flex items-center gap-1">
+                                <ArrowLeftRight className="h-2.5 w-2.5" />
+                                Reemplazo opcional (no suma otro ejercicio)
+                              </span>
+                              <span className="text-[10px] font-medium text-sky-800 dark:text-sky-300">
+                                {ex.alternative.equipmentLabel}
+                              </span>
+                            </div>
+                            <h5 className="text-sm font-bold text-zinc-900 dark:text-white">
+                              {ex.alternative.name}
+                            </h5>
+                            <p className="text-xs text-zinc-600 dark:text-zinc-300 leading-relaxed">
+                              {ex.alternative.execution}
+                            </p>
+                            <p className="text-[11px] text-sky-800 dark:text-sky-300 leading-relaxed">
+                              <strong>Equivalencia:</strong> {ex.alternative.technicalNote}
+                            </p>
+                          </div>
+                          <ExerciseIllustration exerciseId={ex.alternative.visualId} compact />
                         </div>
                       )}
 

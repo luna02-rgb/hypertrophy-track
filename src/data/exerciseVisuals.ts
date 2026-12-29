@@ -14,7 +14,17 @@ export type ExerciseVisualKey =
   | 'press-pecho-d4'
   | 'press-militar'
   | 'extension-triceps'
-  | 'curl-biceps';
+  | 'curl-biceps'
+  | 'alt-prensa-piernas'
+  | 'alt-curl-femoral'
+  | 'alt-jalon-pecho'
+  | 'alt-curl-biceps'
+  | 'alt-extension-cuadriceps'
+  | 'alt-curl-femoral-d3'
+  | 'alt-patada-gluteo'
+  | 'alt-remo-sentado'
+  | 'alt-press-pecho-d4'
+  | 'alt-extension-triceps';
 
 export interface ExerciseVisualMeta {
   visualKey: ExerciseVisualKey;
@@ -197,5 +207,106 @@ export const EXERCISE_VISUALS: Record<string, ExerciseVisualMeta> = {
     setupCue: 'De pie frente a polea baja, agarre firme y hombros relajados atrás.',
     executionCue: 'Flexiona los antebrazos contrayendo bíceps y extiende controlado hasta abajo.',
     avoidCue: 'Adelantar demasiado los codos o usar impulso con la espalda baja.',
+  },
+  // ========== Alternativas si la polea o máquina está ocupada ==========
+  'alt-prensa-piernas': {
+    visualKey: 'alt-prensa-piernas',
+    phase1Label: 'Descenso profundo',
+    phase2Label: 'Empuje firme',
+    primaryMuscle: 'Cuádriceps y Glúteos',
+    keyCue: 'Talones elevados sobre discos bajos y torso erguido al bajar.',
+    setupCue: 'Sujeta la mancuerna pegada al pecho y pies al ancho de caderas.',
+    executionCue: 'Baja profundo controlando rodillas y empuja arriba sin bloquearlas.',
+    avoidCue: 'Inclinar excesivamente el torso hacia adelante o colapsar rodillas adentro.',
+  },
+  'alt-curl-femoral': {
+    visualKey: 'alt-curl-femoral',
+    phase1Label: 'Extensión inicial',
+    phase2Label: 'Flexión con mancuerna',
+    primaryMuscle: 'Isquiotibiales',
+    keyCue: 'Mantén la cadera pegada al banco y aprieta la mancuerna entre pies.',
+    setupCue: 'Boca abajo en banco plano con rodillas justo en el borde.',
+    executionCue: 'Flexiona rodillas hacia glúteos con control y baja en ~2 s.',
+    avoidCue: 'Despegar la cadera del banco o soltar el peso rápido al descender.',
+  },
+  'alt-jalon-pecho': {
+    visualKey: 'alt-jalon-pecho',
+    phase1Label: 'Estiramiento abajo',
+    phase2Label: 'Pecho hacia la barra',
+    primaryMuscle: 'Espalda (dorsales)',
+    keyCue: 'Codos abajo y atrás llevando el pecho alto hacia la barra.',
+    setupCue: 'Banda elástica fija en barra bajo rodilla o pie y agarre amplio.',
+    executionCue: 'Sube firme hasta acercar la clavícula y desciende controlado.',
+    avoidCue: 'Balancear las piernas o no estirar los brazos por completo abajo.',
+  },
+  'alt-curl-biceps': {
+    visualKey: 'alt-curl-biceps',
+    phase1Label: 'Brazos abajo',
+    phase2Label: 'Contracción arriba',
+    primaryMuscle: 'Bíceps',
+    keyCue: 'Codos pegados a las costillas sin balancear la espalda.',
+    setupCue: 'De pie con una mancuerna en cada mano y hombros relajados.',
+    executionCue: 'Flexiona los antebrazos contrayendo bíceps y baja controlado en ~2 s.',
+    avoidCue: 'Adelantar los codos o impulsarte con la cadera.',
+  },
+  'alt-extension-cuadriceps': {
+    visualKey: 'alt-extension-cuadriceps',
+    phase1Label: 'Posición alta',
+    phase2Label: 'Zancada corta',
+    primaryMuscle: 'Cuádriceps',
+    keyCue: 'Torso erguido para cargar al máximo el cuádriceps delantero.',
+    setupCue: 'Paso moderado con mancuernas a los lados y pie delantero firme.',
+    executionCue: 'Desciende vertical dejando avanzar ligeramente la rodilla y sube fuerte.',
+    avoidCue: 'Despegar el talón delantero o inclinarse demasiado hacia adelante.',
+  },
+  'alt-curl-femoral-d3': {
+    visualKey: 'alt-curl-femoral-d3',
+    phase1Label: 'Puente extendido',
+    phase2Label: 'Talones hacia glúteos',
+    primaryMuscle: 'Isquiotibiales',
+    keyCue: 'Mantén la cadera elevada durante todo el deslizamiento.',
+    setupCue: 'Boca arriba en colchoneta con talones sobre sliders, toalla o fitball.',
+    executionCue: 'Flexiona rodillas acercando talones a glúteos y extiende en ~2 s.',
+    avoidCue: 'Dejar caer la cadera al suelo mientras flexionas las rodillas.',
+  },
+  'alt-patada-gluteo': {
+    visualKey: 'alt-patada-gluteo',
+    phase1Label: 'Cuadrupedia neutra',
+    phase2Label: 'Extensión atrás',
+    primaryMuscle: 'Glúteos',
+    keyCue: 'Aprieta el glúteo arriba sin arquear la espalda baja.',
+    setupCue: 'Manos y rodillas en colchoneta, banda o mancuerna en la corva.',
+    executionCue: 'Extiende la pierna hacia atrás y arriba con pausa breve y baja en ~2 s.',
+    avoidCue: 'Rotar la cadera o hiperextender la zona lumbar.',
+  },
+  'alt-remo-sentado': {
+    visualKey: 'alt-remo-sentado',
+    phase1Label: 'Estiramiento abajo',
+    phase2Label: 'Codo hacia la cadera',
+    primaryMuscle: 'Espalda media',
+    keyCue: 'Espalda neutra y paralela al banco llevando el codo hacia atrás.',
+    setupCue: 'Mano y rodilla contrarias apoyadas en banco plano.',
+    executionCue: 'Tira de la mancuerna hacia la cadera juntando escápula y baja en ~2 s.',
+    avoidCue: 'Girar el torso para levantar más peso o redondear la espalda.',
+  },
+  'alt-press-pecho-d4': {
+    visualKey: 'alt-press-pecho-d4',
+    phase1Label: 'Codos a 45° abajo',
+    phase2Label: 'Empuje arriba',
+    primaryMuscle: 'Pecho y tríceps',
+    keyCue: 'Escápulas retraídas contra el banco y codos a ~45° del torso.',
+    setupCue: 'Tumbada en banco plano con pies firmes y mancuernas alineadas al pecho.',
+    executionCue: 'Empuja hacia arriba con control sin chocar las mancuernas.',
+    avoidCue: 'Abrir codos a 90° o rebotar las mancuernas abajo.',
+  },
+  'alt-extension-triceps': {
+    visualKey: 'alt-extension-triceps',
+    phase1Label: 'Flexión detrás',
+    phase2Label: 'Extensión vertical',
+    primaryMuscle: 'Tríceps',
+    keyCue: 'Codos cerrados y fijos apuntando al frente durante todo el recorrido.',
+    setupCue: 'Sujeta una mancuerna sobre la cabeza con ambas manos y abdomen firme.',
+    executionCue: 'Baja la mancuerna detrás de la cabeza y extiende vertical arriba.',
+    avoidCue: 'Arquear la zona lumbar o abrir los codos hacia afuera.',
   },
 };

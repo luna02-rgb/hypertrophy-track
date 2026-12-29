@@ -262,8 +262,11 @@ export default function App() {
     if (triggerTimer && appState.settings.autoStartRestTimer) {
       const ex = EXERCISE_BY_ID[exerciseId];
       if (ex) {
+        const exLog = appState.activeDraft?.exercises.find((e) => e.exerciseId === exerciseId);
+        const timerLabel =
+          exLog?.usingAlternative && ex.alternative ? ex.alternative.name : ex.name;
         const restSec = getEffectiveRestSec(ex, appState.exerciseConfigs);
-        startRestTimer(ex.name, restSec);
+        startRestTimer(timerLabel, restSec);
       }
     }
 
@@ -275,17 +278,63 @@ export default function App() {
       if (ex && targetSet) {
         const nextWeight = patch.weightKg ?? targetSet.weightKg;
         const nextReps = patch.reps ?? targetSet.reps;
-        const hist = computeExercisePRs(exerciseId, appState.sessions);
+        const isAlt = Boolean(exLog?.usingAlternative && ex.alternative);
+        const hist = computeExercisePRs(exerciseId, appState.sessions, undefined, isAlt);
         if (hist.sessionCount >= 1 && nextWeight > 0 && nextReps > 0) {
           const next1RM = calculateEpley1RM(nextWeight, nextReps);
           const beatWeight = nextWeight > hist.bestWeightKg;
           const beat1RM = next1RM > hist.best1RM;
           if (beatWeight || beat1RM) {
-            notify(`🏆 ¡Nuevo PR en ${ex.name}!`, 'success');
+            const label = isAlt && ex.alternative ? ex.alternative.name : ex.name;
+            notify(`🏆 ¡Nuevo PR en ${label}!`, 'success');
           }
         }
       }
     }
+  };
+
+  const handleToggleAlternative = (exerciseId: string) => {
+    const ex = EXERCISE_BY_ID[exerciseId];
+    if (!ex?.alternative) return;
+
+    const existing = appState.activeDraft?.exercises.find((e) => e.exerciseId === exerciseId);
+    const nextUsingAlt = !existing?.usingAlternative;
+    const ref = getLastExerciseReference(exerciseId, appState.sessions, nextUsingAlt);
+    const refCompleted = ref?.log.sets.filter((s) => s.completed) ?? [];
+
+    setAppState((prev) => {
+      if (!prev.activeDraft) return prev;
+      return {
+        ...prev,
+        activeDraft: {
+          ...prev.activeDraft,
+          exercises: prev.activeDraft.exercises.map((exLog) => {
+            if (exLog.exerciseId !== exerciseId) return exLog;
+            return {
+              ...exLog,
+              usingAlternative: nextUsingAlt,
+              warmups: [],
+              sets: exLog.sets.map((s, idx) => {
+                if (s.completed) return s;
+                const prevSet = refCompleted[idx] ?? refCompleted[refCompleted.length - 1];
+                return {
+                  ...s,
+                  weightKg: prevSet ? prevSet.weightKg : 0,
+                  reps: prevSet ? prevSet.reps : ex.repMin,
+                };
+              }),
+            };
+          }),
+        },
+      };
+    });
+
+    notify(
+      nextUsingAlt
+        ? `Cambiado a reemplazo: ${ex.alternative.name}`
+        : `Vuelto a: ${ex.name}`,
+      'info'
+    );
   };
 
   const handleGenerateWarmups = (exerciseId: string) => {
@@ -705,6 +754,7 @@ export default function App() {
               onRemoveSet={handleRemoveSet}
               onApplySuggestedWeight={handleApplySuggestedWeight}
               onToggleOptionalExerciseInDraft={handleToggleOptionalExerciseInDraft}
+              onToggleAlternative={handleToggleAlternative}
               onStartRestTimer={startRestTimer}
               onGenerateWarmups={handleGenerateWarmups}
               onToggleWarmup={handleToggleWarmup}

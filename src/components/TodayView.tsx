@@ -70,6 +70,7 @@ interface TodayViewProps {
   onRemoveSet: (exerciseId: string, setId: string) => void;
   onApplySuggestedWeight: (exerciseId: string, weightKg: number, reps: number) => void;
   onToggleOptionalExerciseInDraft: (exerciseId: string, enabled: boolean) => void;
+  onToggleAlternative: (exerciseId: string) => void;
   onStartRestTimer: (exerciseName: string, restSec: number) => void;
   onGenerateWarmups: (exerciseId: string) => void;
   onToggleWarmup: (exerciseId: string, warmupId: string) => void;
@@ -91,6 +92,7 @@ export function TodayView({
   onRemoveSet,
   onApplySuggestedWeight,
   onToggleOptionalExerciseInDraft,
+  onToggleAlternative,
   onStartRestTimer,
   onGenerateWarmups,
   onToggleWarmup,
@@ -284,12 +286,15 @@ export function TodayView({
           {activeDraft.exercises.map((exLog, idx) => {
             const template = EXERCISE_BY_ID[exLog.exerciseId];
             if (!template) return null;
-            const lastRef = getLastExerciseReference(template.id, sessions);
+            const usingAlt = Boolean(exLog.usingAlternative && template.alternative);
+            const activeName =
+              usingAlt && template.alternative ? template.alternative.name : template.name;
+            const lastRef = getLastExerciseReference(template.id, sessions, usingAlt);
             const prog = evaluateDoubleProgression(template, lastRef?.log ?? null);
             const restSec = getEffectiveRestSec(template, exerciseConfigs);
-            const historicalPRs = computeExercisePRs(template.id, sessions);
+            const historicalPRs = computeExercisePRs(template.id, sessions, undefined, usingAlt);
             const livePR = detectLivePRs(exLog, historicalPRs);
-            const stagnationAlert = alertByExerciseId[template.id];
+            const stagnationAlert = usingAlt ? undefined : alertByExerciseId[template.id];
 
             return (
               <ExerciseCard
@@ -309,7 +314,8 @@ export function TodayView({
                 onAddSet={() => onAddSet(template.id)}
                 onRemoveSet={(setId) => onRemoveSet(template.id, setId)}
                 onApplySuggestedWeight={(w, r) => onApplySuggestedWeight(template.id, w, r)}
-                onStartRestManually={() => onStartRestTimer(template.name, restSec)}
+                onToggleAlternative={() => onToggleAlternative(template.id)}
+                onStartRestManually={() => onStartRestTimer(activeName, restSec)}
                 onGenerateWarmups={() => onGenerateWarmups(template.id)}
                 onToggleWarmup={(warmupId) => onToggleWarmup(template.id, warmupId)}
                 onUpdateWarmup={(warmupId, patch) =>
