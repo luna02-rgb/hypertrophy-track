@@ -1,0 +1,160 @@
+export type MuscleGroupKey =
+  | 'gluteos'
+  | 'isquiotibiales'
+  | 'cuadriceps'
+  | 'espalda'
+  | 'pecho'
+  | 'hombros'
+  | 'brazos';
+
+export type BodyRegion = 'lower' | 'upper';
+
+export type DayId = 'day-1' | 'day-2' | 'day-3' | 'day-4';
+
+export type NavTab = 'today' | 'progress' | 'routine' | 'history';
+
+export interface AdvancedTechnique {
+  name: string;
+  shortLabel: string;
+  description: string;
+}
+
+export interface ExerciseTemplate {
+  id: string;
+  dayId: DayId;
+  name: string;
+  sets: number;
+  repMin: number;
+  repMax: number;
+  perLeg?: boolean;
+  restMinSec: number;
+  restMaxSec: number;
+  defaultRestSec: number;
+  bodyRegion: BodyRegion;
+  muscleDisplay: string;
+  volumeMuscles: MuscleGroupKey[];
+  execution: string;
+  technicalNote?: string;
+  advancedTechnique?: AdvancedTechnique;
+  optional?: boolean;
+  defaultEnabled?: boolean;
+  supersetWithId?: string;
+}
+
+export interface WorkoutDayTemplate {
+  id: DayId;
+  shortName: string;
+  title: string;
+  subtitle: string;
+  bodyRegion: BodyRegion;
+  isLowerBody: boolean;
+  recommendedWeekday: number; // 1 = Lunes, 2 = Martes, 4 = Jueves, 5 = Viernes
+  exercises: ExerciseTemplate[];
+}
+
+export interface WeeklyScheduleItem {
+  weekday: number; // 0 = Domingo ... 6 = Sábado
+  label: string;
+  shortLabel: string;
+  dayId: DayId | 'rest';
+  title: string;
+  note: string;
+}
+
+export interface SetLog {
+  id: string;
+  weightKg: number;
+  reps: number;
+  rir: number | null;
+  completed: boolean;
+  usedAdvancedTechnique: boolean;
+}
+
+export interface ExerciseLog {
+  exerciseId: string;
+  sets: SetLog[];
+  skipped?: boolean;
+}
+
+export interface WorkoutSession {
+  id: string;
+  dayId: DayId;
+  startedAt: string; // ISO
+  completedAt: string; // ISO
+  durationSec: number;
+  exercises: ExerciseLog[];
+  notes: string;
+  isDemo?: boolean;
+}
+
+export interface ActiveWorkoutDraft {
+  dayId: DayId;
+  startedAt: string;
+  elapsedSec: number;
+  lastTickAt: number | null;
+  paused: boolean;
+  exercises: ExerciseLog[];
+  notes: string;
+}
+
+export interface ExerciseCustomConfig {
+  restSec?: number;
+  enabled?: boolean;
+  personalNote?: string;
+}
+
+export interface AppSettings {
+  theme: 'light' | 'dark';
+  autoStartRestTimer: boolean;
+  soundEnabled: boolean;
+}
+
+export interface AppState {
+  version: 1;
+  sessions: WorkoutSession[];
+  activeDraft: ActiveWorkoutDraft | null;
+  exerciseConfigs: Record<string, ExerciseCustomConfig>;
+  settings: AppSettings;
+}
+
+export interface ScientificPaper {
+  id: string;
+  authors: string;
+  year: number;
+  title: string;
+  url: string;
+  variableControlled: string;
+  appApplication: string;
+  keyTakeaway: string;
+}
+
+export interface MuscleVolumeStatus {
+  key: MuscleGroupKey;
+  label: string;
+  completedSets: number;
+  plannedSets: number;
+  targetMin: number;
+  targetMax: number;
+  targetLabel: string;
+  priority: 'alta' | 'media' | 'complementaria';
+  note?: string;
+}
+
+export interface DoubleProgressionResult {
+  ready: boolean;
+  baseWeightKg: number;
+  minIncrementKg: number;
+  maxIncrementKg: number;
+  suggestedMinKg: number;
+  suggestedMaxKg: number;
+  recommendedKg: number;
+  nextTargetReps: number;
+  reason: string;
+}
+
+export interface RecoveryCheckResult {
+  needsWarning: boolean;
+  hoursElapsed: number | null;
+  hoursRemaining: number;
+  lastSession: WorkoutSession | null;
+}
