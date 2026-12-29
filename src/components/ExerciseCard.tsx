@@ -79,7 +79,8 @@ export function ExerciseCard({
   const weightStep = exercise.bodyRegion === 'lower' ? 2.5 : 1;
   const completedCount = exerciseLog.sets.filter((s) => s.completed).length;
   const allCompleted = completedCount >= exerciseLog.sets.length && exerciseLog.sets.length > 0;
-  const isEccentric3 = exercise.id === 'patada-gluteo' || exercise.id === 'curl-femoral';
+  const isUpperStrength = exercise.bodyRegion === 'upper' && exercise.repMax <= 10;
+  const rirHintLabel = isUpperStrength ? 'RIR 2 (fuerza)' : 'RIR 1-2';
   const warmups = exerciseLog.warmups ?? [];
   const hasWarmups = warmups.length > 0;
 
@@ -168,13 +169,11 @@ export function ExerciseCard({
             className={`h-8 px-3 rounded-xl text-[11px] font-semibold border inline-flex items-center gap-1.5 transition ${
               showTempoGuide
                 ? 'bg-amber-500 text-white border-amber-500'
-                : isEccentric3
-                ? 'border-amber-400/70 bg-amber-50 dark:bg-amber-500/10 text-amber-800 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-500/20'
                 : 'border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800/70 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800'
             }`}
           >
             <Activity className="h-3.5 w-3.5" />
-            {isEccentric3 ? 'Guía 3 s' : 'Cadencia'}
+            Cadencia
           </button>
 
           {!hasWarmups ? (
@@ -206,7 +205,7 @@ export function ExerciseCard({
         {/* Inline Visual Tempo Guide */}
         {showTempoGuide && (
           <TempoGuide
-            defaultMode={isEccentric3 ? 'eccentric3' : 'standard'}
+            defaultMode="standard"
             onClose={() => setShowTempoGuide(false)}
           />
         )}
@@ -650,7 +649,7 @@ export function ExerciseCard({
             Añadir serie
           </button>
           <span className="text-[11px] text-zinc-400 dark:text-zinc-500">
-            Meta: {exercise.sets} series · RIR 1-2
+            Meta: {exercise.sets} series · {rirHintLabel}
           </span>
         </div>
       </div>

@@ -8,12 +8,12 @@ import type {
 } from '../types';
 
 export const USER_PROFILE = {
-  profile: 'Mujer, nivel intermedio, gimnasio completo, sesiones de 60 a 75 minutos.',
-  goal: 'Maximizar hipertrofia en glúteos y piernas, y lograr fortalecimiento equilibrado del tren superior.',
-  frequency: 'Frecuencia 2 por grupo muscular en tren inferior y superior equilibrado.',
-  recoveryRule: 'Mínimo 72 horas entre sesiones intensas de tren inferior (Día 1 y Día 3).',
-  cadenceRule: '2 a 4 segundos por repetición (rango efectivo: 0.5 a 8 s).',
-  rirRule: 'Objetivo recomendado: RIR 1 a 2 (dejar 1 o 2 repeticiones en reserva).',
+  profile: 'Mujer, nivel intermedio, gimnasio completo, sesiones de 50 a 75 minutos (60–75 min tren inferior, 45–55 min tren superior).',
+  goal: 'Maximizar hipertrofia en glúteos y piernas (Frecuencia 2, ≥10 series/semana) y fortalecer de forma equilibrada el tren superior (6–10 reps, RIR 2).',
+  frequency: 'Frecuencia 2 en todos los grupos principales (Glúteos, Isquios, Cuádriceps, Espalda, Pecho y Hombros).',
+  recoveryRule: 'Ventana de 48 a 72 horas entre sesiones de tren inferior (ideal 72 h, Lunes y Jueves; biogénesis ribosomal 48–72 h, Roberts et al., 2023).',
+  cadenceRule: 'Excéntrica controlada de ~2 s y concéntrica firme (rango efectivo 0.5–8 s; Krzysztofik et al., 2019; Bernárdez-Vázquez et al., 2022).',
+  rirRule: 'Hipertrofia tren inferior: RIR 1–2 · Fortalecimiento tren superior: RIR 2.',
   targetDurationMin: 60,
   targetDurationMax: 75,
 };
@@ -24,16 +24,16 @@ export const WEEKLY_SCHEDULE: WeeklyScheduleItem[] = [
     label: 'Lunes',
     shortLabel: 'Lun',
     dayId: 'day-1',
-    title: 'Día 1 – Glúteo e Isquios',
-    note: 'Prioridad máxima de cadena posterior',
+    title: 'Día 1 – Pierna (Énfasis Glúteo e Isquios)',
+    note: 'Glúteos, cadena posterior + prensa de cuádriceps',
   },
   {
     weekday: 2,
     label: 'Martes',
     shortLabel: 'Mar',
     dayId: 'day-2',
-    title: 'Día 2 – Tren Superior A',
-    note: 'Espalda, pecho y deltoides medio',
+    title: 'Día 2 – Tren Superior A (Fuerza)',
+    note: 'Espalda, pecho y deltoides medio (6–10 reps en básicos)',
   },
   {
     weekday: 3,
@@ -41,23 +41,23 @@ export const WEEKLY_SCHEDULE: WeeklyScheduleItem[] = [
     shortLabel: 'Mié',
     dayId: 'rest',
     title: 'Descanso activo / recuperación',
-    note: 'Caminata suave, movilidad o estiramientos',
+    note: 'Cardio aeróbico suave (capilarización) y movilidad',
   },
   {
     weekday: 4,
     label: 'Jueves',
     shortLabel: 'Jue',
     dayId: 'day-3',
-    title: 'Día 3 – Glúteo y Cuádriceps',
-    note: '≥ 72 h después del Día 1',
+    title: 'Día 3 – Pierna (Énfasis Glúteo y Cuádriceps)',
+    note: '48–72 h tras Día 1 · Frecuencia 2 pierna completa',
   },
   {
     weekday: 5,
     label: 'Viernes',
     shortLabel: 'Vie',
     dayId: 'day-4',
-    title: 'Día 4 – Tren Superior B',
-    note: 'Espalda, hombros y brazos en superserie',
+    title: 'Día 4 – Tren Superior B (Fuerza)',
+    note: 'Espalda, pecho, hombro y superserie antagonista de brazos',
   },
   {
     weekday: 6,
@@ -65,7 +65,7 @@ export const WEEKLY_SCHEDULE: WeeklyScheduleItem[] = [
     shortLabel: 'Sáb',
     dayId: 'rest',
     title: 'Recuperación',
-    note: 'Regla: mínimo 72 h entre días de tren inferior',
+    note: 'Ventana de recuperación 48–72 h para tren inferior',
   },
   {
     weekday: 0,
@@ -81,8 +81,8 @@ export const ROUTINE_DAYS: WorkoutDayTemplate[] = [
   {
     id: 'day-1',
     shortName: 'Día 1',
-    title: 'Glúteo e Isquios',
-    subtitle: 'Cadena posterior y carga máxima en glúteos',
+    title: 'Pierna: Énfasis Glúteo e Isquios',
+    subtitle: 'Hipertrofia de glúteos, cadena posterior y primer estímulo de cuádriceps',
     bodyRegion: 'lower',
     isLowerBody: true,
     recommendedWeekday: 1,
@@ -103,7 +103,7 @@ export const ROUTINE_DAYS: WorkoutDayTemplate[] = [
         execution:
           'Apoya la parte inferior de las escápulas en el banco, coloca la barra acolchada sobre la cadera y empuja desde los talones hasta alinear torso y muslos con una pausa breve arriba. Mantén bajada controlada para maximizar la tensión mecánica.',
         technicalNote:
-          'Primer ejercicio del día por ser el músculo prioritario, permitiendo aplicar mayor carga sin fatiga previa (Bernárdez-Vázquez et al., 2022; Roberts et al., 2023).',
+          'Primer ejercicio del día por prioridad práctica para aplicar máxima tensión mecánica en glúteos sin fatiga previa (Bernárdez-Vázquez et al., 2022; Roberts et al., 2023).',
       },
       {
         id: 'rdl',
@@ -121,13 +121,31 @@ export const ROUTINE_DAYS: WorkoutDayTemplate[] = [
         execution:
           'Lleva la cadera hacia atrás con rodillas ligeramente flexionadas y la barra pegada a las piernas hasta sentir el estiramiento en isquiotibiales y glúteos; extiende la cadera con fuerza sin redondear la zona lumbar.',
         technicalNote:
-          'Respetar descanso largo de 2.5 a 3 minutos para sostener el rendimiento y el volumen efectivo (Bernárdez-Vázquez et al., 2022).',
+          'Descanso de 2.5 a 3 min para mantener calidad técnica y carga efectiva en bisagra de cadera; aporta estímulo directo a isquiotibiales y glúteos.',
+      },
+      {
+        id: 'prensa-piernas',
+        dayId: 'day-1',
+        name: 'Prensa de Piernas Inclinada',
+        sets: 3,
+        repMin: 10,
+        repMax: 12,
+        restMinSec: 150,
+        restMaxSec: 150,
+        defaultRestSec: 150,
+        bodyRegion: 'lower',
+        muscleDisplay: 'Cuádriceps y Glúteos',
+        volumeMuscles: ['cuadriceps'],
+        execution:
+          'Pies al ancho de caderas en zona media-alta de la plataforma, espalda baja apoyada, flexión profunda controlada sin despegar el glúteo del asiento y extensión sin bloquear rodillas.',
+        technicalNote:
+          'Asegura Frecuencia 2 en cuádriceps (Schoenfeld et al., 2016) con 3 series eficientes por ejercicio (Bernárdez-Vázquez et al., 2022).',
       },
       {
         id: 'curl-femoral',
         dayId: 'day-1',
         name: 'Curl Femoral en Máquina',
-        sets: 4,
+        sets: 3,
         repMin: 10,
         repMax: 12,
         restMinSec: 120,
@@ -137,12 +155,14 @@ export const ROUTINE_DAYS: WorkoutDayTemplate[] = [
         muscleDisplay: 'Isquiotibiales',
         volumeMuscles: ['isquiotibiales'],
         execution:
-          'Rodillo sobre los tobillos, cadera pegada al banco, flexión controlada hasta contracción completa y descenso en 2 a 3 segundos sin dejar caer las placas.',
+          'Rodillo sobre los tobillos, cadera pegada al banco, flexión controlada hasta contracción completa y descenso en ~2 segundos sin dejar caer las placas.',
+        technicalNote:
+          'Aislamiento monoarticular esencial para estimular por completo los isquiotibiales biarticulares (Bernárdez-Vázquez et al., 2022).',
         advancedTechnique: {
-          name: 'Drop Set (última serie)',
+          name: 'Drop Set puntual (última serie)',
           shortLabel: 'Drop Set',
           description:
-            'En la última serie, aplicar Drop Set reduciendo el peso un 20% al llegar cerca del fallo (Krzysztofik et al., 2019).',
+            'Uso opcional y puntual en la última serie (-20% peso) para ahorrar tiempo o romper mesetas, no obligatorio cada semana (Krzysztofik et al., 2019).',
         },
       },
     ],
@@ -150,8 +170,8 @@ export const ROUTINE_DAYS: WorkoutDayTemplate[] = [
   {
     id: 'day-2',
     shortName: 'Día 2',
-    title: 'Tren Superior A',
-    subtitle: 'Espalda, pecho y deltoides medio',
+    title: 'Tren Superior A (Fuerza)',
+    subtitle: 'Fortalecimiento equilibrado: espalda, pecho y hombros',
     bodyRegion: 'upper',
     isLowerBody: false,
     recommendedWeekday: 2,
@@ -161,8 +181,8 @@ export const ROUTINE_DAYS: WorkoutDayTemplate[] = [
         dayId: 'day-2',
         name: 'Jalón al Pecho en Polea',
         sets: 4,
-        repMin: 8,
-        repMax: 12,
+        repMin: 6,
+        repMax: 10,
         restMinSec: 120,
         restMaxSec: 120,
         defaultRestSec: 120,
@@ -171,14 +191,16 @@ export const ROUTINE_DAYS: WorkoutDayTemplate[] = [
         volumeMuscles: ['espalda'],
         execution:
           'Agarre ligeramente más abierto que los hombros, muslos fijos bajo rodillos, tracciona llevando codos hacia abajo y atrás hasta acercar la barra a la parte superior del pecho; retorno controlado hasta estirar completo.',
+        technicalNote:
+          'Rango de 6–10 reps (RIR 2) con concéntrica firme para priorizar ganancia de fuerza en tren superior (Bernárdez-Vázquez et al., 2022; Krzysztofik et al., 2019).',
       },
       {
         id: 'press-inclinado',
         dayId: 'day-2',
         name: 'Press Inclinado con Mancuernas',
         sets: 3,
-        repMin: 8,
-        repMax: 12,
+        repMin: 6,
+        repMax: 10,
         restMinSec: 120,
         restMaxSec: 120,
         defaultRestSec: 120,
@@ -187,12 +209,14 @@ export const ROUTINE_DAYS: WorkoutDayTemplate[] = [
         volumeMuscles: ['pecho'],
         execution:
           'Banco a 30 grados, hombros retraídos contra el respaldo, empuja hacia arriba con control y desciende manteniendo codos a 45 grados respecto al torso.',
+        technicalNote:
+          'Primer estímulo semanal de empuje en rango de fuerza (6–10 reps, RIR 2).',
       },
       {
         id: 'elevaciones-laterales',
         dayId: 'day-2',
         name: 'Elevaciones Laterales con Mancuernas',
-        sets: 4,
+        sets: 3,
         repMin: 12,
         repMax: 15,
         restMinSec: 90,
@@ -202,12 +226,12 @@ export const ROUTINE_DAYS: WorkoutDayTemplate[] = [
         muscleDisplay: 'Hombros (deltoides medio)',
         volumeMuscles: ['hombros'],
         execution:
-          'Eleva a los costados con ligera flexión de codos hasta la altura de los hombros sin balancear el tronco; descenso controlado en 2 segundos.',
+          'Eleva a los costados con ligera flexión de codos hasta la altura de los hombros sin balancear el tronco; descenso controlado en ~2 segundos.',
         advancedTechnique: {
           name: 'Superserie con Curl de Bíceps en Polea',
           shortLabel: 'Superserie',
           description:
-            'Emparejar en Superserie con Curl de Bíceps en Polea (opcional, 3-4 series × 12-15 reps) para optimizar tiempo (Krzysztofik et al., 2019).',
+            'Emparejar opcionalmente en Superserie con Curl de Bíceps en Polea (3 series × 12-15 reps) para optimizar tiempo (Krzysztofik et al., 2019).',
         },
         supersetWithId: 'curl-biceps-d2',
       },
@@ -225,7 +249,7 @@ export const ROUTINE_DAYS: WorkoutDayTemplate[] = [
         muscleDisplay: 'Brazos (Bíceps)',
         volumeMuscles: ['brazos'],
         execution:
-          'Codos pegados a los costados, flexiona ambos antebrazos con control evitando balancear la cadera; descenso lento hasta estirar por completo.',
+          'Codos pegados a los costados, flexiona ambos antebrazos con control evitando balancear la cadera; descenso controlado hasta estirar por completo.',
         technicalNote:
           'Ejercicio opcional en superserie con Elevaciones Laterales para optimizar el tiempo de la sesión (Krzysztofik et al., 2019).',
         advancedTechnique: {
@@ -242,8 +266,8 @@ export const ROUTINE_DAYS: WorkoutDayTemplate[] = [
   {
     id: 'day-3',
     shortName: 'Día 3',
-    title: 'Glúteo y Cuádriceps',
-    subtitle: 'Segundo estímulo semanal de pierna y glúteo',
+    title: 'Pierna: Énfasis Glúteo y Cuádriceps',
+    subtitle: 'Frecuencia 2 de glúteos, cuádriceps e isquiotibiales',
     bodyRegion: 'lower',
     isLowerBody: true,
     recommendedWeekday: 4,
@@ -265,46 +289,7 @@ export const ROUTINE_DAYS: WorkoutDayTemplate[] = [
         execution:
           'Empeine trasero sobre banco, torso ligeramente inclinado adelante para mayor demanda en glúteo, descenso vertical y empuje estable con todo el pie delantero.',
         technicalNote:
-          'Cumple la frecuencia de 2 estímulos semanales en piernas y glúteos (Schoenfeld et al., 2016).',
-      },
-      {
-        id: 'prensa-piernas',
-        dayId: 'day-3',
-        name: 'Prensa de Piernas Inclinada',
-        sets: 4,
-        repMin: 10,
-        repMax: 12,
-        restMinSec: 150,
-        restMaxSec: 150,
-        defaultRestSec: 150,
-        bodyRegion: 'lower',
-        muscleDisplay: 'Cuádriceps y Glúteos',
-        volumeMuscles: ['cuadriceps'],
-        execution:
-          'Pies al ancho de caderas en zona media-alta de la plataforma, espalda baja apoyada, flexión profunda controlada sin despegar el glúteo del asiento y extensión sin bloquear rodillas.',
-      },
-      {
-        id: 'patada-gluteo',
-        dayId: 'day-3',
-        name: 'Patada de Glúteo en Polea',
-        sets: 4,
-        repMin: 12,
-        repMax: 15,
-        perLeg: true,
-        restMinSec: 90,
-        restMaxSec: 90,
-        defaultRestSec: 90,
-        bodyRegion: 'lower',
-        muscleDisplay: 'Glúteos',
-        volumeMuscles: ['gluteos'],
-        execution:
-          'Tobillera en polea baja, torso estable, extiende cadera atrás y ligeramente en diagonal contrayendo el glúteo sin arquear la espalda baja.',
-        advancedTechnique: {
-          name: 'Fase excéntrica acentuada (3 s)',
-          shortLabel: 'Excéntrica 3s',
-          description:
-            'Fase excéntrica acentuada de 3 segundos al regresar en cada repetición (Krzysztofik et al., 2019).',
-        },
+          'Cumple la Frecuencia 2 en piernas y glúteos (Schoenfeld et al., 2016) con alta tensión mecánica en estiramiento.',
       },
       {
         id: 'extension-cuadriceps',
@@ -320,19 +305,60 @@ export const ROUTINE_DAYS: WorkoutDayTemplate[] = [
         muscleDisplay: 'Cuádriceps',
         volumeMuscles: ['cuadriceps'],
         execution:
-          'Ajusta el respaldo para alinear el eje de la rodilla con la máquina, extiende de forma controlada apretando cuádriceps arriba y baja en 2 segundos.',
+          'Ajusta el respaldo para alinear el eje de la rodilla con la máquina, extiende de forma controlada apretando cuádriceps arriba y baja en ~2 segundos.',
         technicalNote:
-          'Ejercicio opcional activable si sobra tiempo dentro de los 60-75 min para superar con holgura las 10 series semanales de cuádriceps (Schoenfeld et al., 2017).',
-        optional: true,
-        defaultEnabled: false,
+          'Ejercicio fijo clave: el recto femoral es un músculo biarticular que requiere aislamiento monoarticular para hipertrofia completa y alcanza 10 series semanales (Bernárdez-Vázquez et al., 2022; Schoenfeld et al., 2017).',
+      },
+      {
+        id: 'curl-femoral-d3',
+        dayId: 'day-3',
+        name: 'Curl Femoral Sentado en Máquina',
+        sets: 3,
+        repMin: 10,
+        repMax: 12,
+        restMinSec: 120,
+        restMaxSec: 120,
+        defaultRestSec: 120,
+        bodyRegion: 'lower',
+        muscleDisplay: 'Isquiotibiales',
+        volumeMuscles: ['isquiotibiales'],
+        execution:
+          'Ajusta el respaldo y el rodillo sobre los tobillos con el muslo bien fijado; flexiona con control hasta el final del recorrido y regresa en ~2 segundos sin dejar caer las placas.',
+        technicalNote:
+          'Completa Frecuencia 2 y 10 series semanales en isquiotibiales (Schoenfeld et al., 2016, 2017). Si no hay máquina sentada, usa la variante acostada.',
+      },
+      {
+        id: 'patada-gluteo',
+        dayId: 'day-3',
+        name: 'Patada de Glúteo en Polea',
+        sets: 3,
+        repMin: 12,
+        repMax: 15,
+        perLeg: true,
+        restMinSec: 90,
+        restMaxSec: 90,
+        defaultRestSec: 90,
+        bodyRegion: 'lower',
+        muscleDisplay: 'Glúteos',
+        volumeMuscles: ['gluteos'],
+        execution:
+          'Tobillera en polea baja, torso estable, extiende cadera atrás y ligeramente en diagonal contrayendo el glúteo sin arquear la espalda baja.',
+        technicalNote:
+          'Cierra la semana con 15 series directas de glúteo en Frecuencia 2. Excéntrica controlada de ~2 s es más eficiente en tiempo que 4 s (Krzysztofik et al., 2019).',
+        advancedTechnique: {
+          name: 'Excéntrica controlada (2–3 s)',
+          shortLabel: 'Excéntrica 2–3s',
+          description:
+            'Regreso controlado de ~2 s (o 3 s puntual para mayor control motor) sin comprometer repeticiones totales (Krzysztofik et al., 2019).',
+        },
       },
     ],
   },
   {
     id: 'day-4',
     shortName: 'Día 4',
-    title: 'Tren Superior B',
-    subtitle: 'Espalda, hombros y superserie antagonista de brazos',
+    title: 'Tren Superior B (Fuerza)',
+    subtitle: 'Espalda, pecho, hombros y superserie antagonista de brazos',
     bodyRegion: 'upper',
     isLowerBody: false,
     recommendedWeekday: 5,
@@ -342,8 +368,8 @@ export const ROUTINE_DAYS: WorkoutDayTemplate[] = [
         dayId: 'day-4',
         name: 'Remo Sentado en Polea',
         sets: 4,
-        repMin: 8,
-        repMax: 12,
+        repMin: 6,
+        repMax: 10,
         restMinSec: 120,
         restMaxSec: 120,
         defaultRestSec: 120,
@@ -352,14 +378,34 @@ export const ROUTINE_DAYS: WorkoutDayTemplate[] = [
         volumeMuscles: ['espalda'],
         execution:
           'Rodillas semiflexionadas, pecho erguido, tira del agarre hacia el abdomen juntando escápulas al final y extiende de forma controlada.',
+        technicalNote:
+          'Segundo estímulo semanal de tracción en rango de fuerza (6–10 reps, RIR 2).',
+      },
+      {
+        id: 'press-pecho-d4',
+        dayId: 'day-4',
+        name: 'Press de Pecho en Máquina / Mancuernas',
+        sets: 3,
+        repMin: 6,
+        repMax: 10,
+        restMinSec: 120,
+        restMaxSec: 120,
+        defaultRestSec: 120,
+        bodyRegion: 'upper',
+        muscleDisplay: 'Pecho / Tríceps',
+        volumeMuscles: ['pecho'],
+        execution:
+          'Escápulas retraídas contra el respaldo, empuja con firmeza al frente manteniendo codos a ~45° y desciende en ~2 segundos con control.',
+        technicalNote:
+          'Equilibra el tren superior dando Frecuencia 2 y 6 series semanales al empuje de pecho (Schoenfeld et al., 2016, 2017).',
       },
       {
         id: 'press-militar',
         dayId: 'day-4',
         name: 'Press Militar con Mancuernas',
         sets: 3,
-        repMin: 8,
-        repMax: 12,
+        repMin: 6,
+        repMax: 10,
         restMinSec: 120,
         restMaxSec: 120,
         defaultRestSec: 120,
@@ -368,6 +414,8 @@ export const ROUTINE_DAYS: WorkoutDayTemplate[] = [
         volumeMuscles: ['hombros'],
         execution:
           'Mancuernas a la altura de las orejas, abdomen firme, presiona verticalmente sin hiperextender lumbar y baja con control con codos ligeramente hacia adelante.',
+        technicalNote:
+          'Fortalecimiento vertical de hombros y estabilidad de core (6–10 reps, RIR 2).',
       },
       {
         id: 'extension-triceps',
@@ -375,7 +423,7 @@ export const ROUTINE_DAYS: WorkoutDayTemplate[] = [
         name: 'Extensión de Tríceps en Polea',
         sets: 3,
         repMin: 10,
-        repMax: 15,
+        repMax: 12,
         restMinSec: 90,
         restMaxSec: 90,
         defaultRestSec: 90,
@@ -388,7 +436,7 @@ export const ROUTINE_DAYS: WorkoutDayTemplate[] = [
           name: 'Superserie antagonista con Curl de Bíceps',
           shortLabel: 'Superserie',
           description:
-            'Superserie antagonista con Curl de Bíceps en Polea (3 series × 10-15 reps, descansando 90 s tras completar ambos) (Krzysztofik et al., 2019).',
+            'Superserie antagonista con Curl de Bíceps en Polea (3 series × 10-12 reps, descansando 90 s tras completar ambos) (Krzysztofik et al., 2019).',
         },
         supersetWithId: 'curl-biceps-d4',
       },
@@ -398,7 +446,7 @@ export const ROUTINE_DAYS: WorkoutDayTemplate[] = [
         name: 'Curl de Bíceps en Polea (Superserie)',
         sets: 3,
         repMin: 10,
-        repMax: 15,
+        repMax: 12,
         restMinSec: 90,
         restMaxSec: 90,
         defaultRestSec: 90,
@@ -441,27 +489,25 @@ export const MUSCLE_META: Record<
     priority: 'alta' | 'media' | 'complementaria';
   }
 > = {
-  gluteos: { label: 'Glúteos', targetMin: 16, targetMax: 16, priority: 'alta' },
-  isquiotibiales: { label: 'Isquiotibiales', targetMin: 8, targetMax: 10, priority: 'alta' },
-  cuadriceps: { label: 'Cuádriceps', targetMin: 8, targetMax: 11, priority: 'alta' },
+  gluteos: { label: 'Glúteos', targetMin: 12, targetMax: 15, priority: 'alta' },
+  isquiotibiales: { label: 'Isquiotibiales', targetMin: 10, targetMax: 12, priority: 'alta' },
+  cuadriceps: { label: 'Cuádriceps', targetMin: 10, targetMax: 12, priority: 'alta' },
   espalda: { label: 'Espalda', targetMin: 6, targetMax: 8, priority: 'media' },
+  pecho: { label: 'Pecho', targetMin: 6, targetMax: 8, priority: 'media' },
   hombros: { label: 'Hombros', targetMin: 6, targetMax: 8, priority: 'media' },
   brazos: { label: 'Brazos', targetMin: 6, targetMax: 8, priority: 'complementaria' },
-  pecho: { label: 'Pecho', targetMin: 6, targetMax: 8, priority: 'media' },
 };
 
 export function isExerciseEnabled(
   exercise: ExerciseTemplate,
   exerciseConfigs: Record<string, ExerciseCustomConfig>
 ): boolean {
+  if (!exercise.optional) return true;
   const custom = exerciseConfigs[exercise.id];
   if (custom && typeof custom.enabled === 'boolean') {
     return custom.enabled;
   }
-  if (exercise.optional) {
-    return exercise.defaultEnabled ?? false;
-  }
-  return true;
+  return exercise.defaultEnabled ?? false;
 }
 
 export function getEffectiveRestSec(

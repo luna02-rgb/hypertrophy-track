@@ -13,8 +13,38 @@ interface TempoPhase {
 }
 
 const TEMPO_CONFIGS: Record<TempoMode, { name: string; subtitle: string; phases: TempoPhase[] }> = {
+  standard: {
+    name: 'Cadencia ~2 s',
+    subtitle: '1 s sube · 0.5 s pausa · 2 s baja controlado',
+    phases: [
+      {
+        key: 'concentric',
+        label: 'Sube',
+        shortHint: 'Fase concéntrica firme',
+        durationSec: 1.0,
+        colorClass: 'bg-rose-500 text-white',
+        barClass: 'bg-rose-500',
+      },
+      {
+        key: 'pause',
+        label: 'Pausa',
+        shortHint: 'Control en contracción',
+        durationSec: 0.5,
+        colorClass: 'bg-amber-500 text-white',
+        barClass: 'bg-amber-500',
+      },
+      {
+        key: 'eccentric',
+        label: 'Baja controlado',
+        shortHint: 'Excéntrica eficiente (~2 s)',
+        durationSec: 2.0,
+        colorClass: 'bg-sky-500 text-white',
+        barClass: 'bg-sky-500',
+      },
+    ],
+  },
   eccentric3: {
-    name: 'Excéntrica 3 s',
+    name: 'Control 3 s',
     subtitle: '1 s contrae · 1 s pausa · 3 s bajada controlada',
     phases: [
       {
@@ -40,36 +70,6 @@ const TEMPO_CONFIGS: Record<TempoMode, { name: string; subtitle: string; phases:
         durationSec: 3.0,
         colorClass: 'bg-emerald-500 text-white',
         barClass: 'bg-emerald-500',
-      },
-    ],
-  },
-  standard: {
-    name: 'Cadencia 2–4 s',
-    subtitle: '1 s sube · 0.5 s pausa · 2.5 s baja controlado',
-    phases: [
-      {
-        key: 'concentric',
-        label: 'Sube',
-        shortHint: 'Fase concéntrica firme',
-        durationSec: 1.0,
-        colorClass: 'bg-rose-500 text-white',
-        barClass: 'bg-rose-500',
-      },
-      {
-        key: 'pause',
-        label: 'Pausa',
-        shortHint: 'Control en contracción',
-        durationSec: 0.5,
-        colorClass: 'bg-amber-500 text-white',
-        barClass: 'bg-amber-500',
-      },
-      {
-        key: 'eccentric',
-        label: 'Baja lento',
-        shortHint: 'Tensión mecánica controlada',
-        durationSec: 2.5,
-        colorClass: 'bg-sky-500 text-white',
-        barClass: 'bg-sky-500',
       },
     ],
   },

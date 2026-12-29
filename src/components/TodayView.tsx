@@ -18,6 +18,7 @@ import {
 import {
   ALL_EXERCISES,
   DAY_BY_ID,
+  EXERCISE_BY_ID,
   ROUTINE_DAYS,
   USER_PROFILE,
   WEEKLY_SCHEDULE,
@@ -186,7 +187,7 @@ export function TodayView({
                     {formatDurationHHMMSS(activeDraft.elapsedSec)}
                   </p>
                   <p className="text-[10px] font-medium text-zinc-500 dark:text-zinc-400 mt-0.5">
-                    Meta 60–75 min
+                    {day.isLowerBody ? 'Meta 60–75 min' : 'Meta 45–55 min'}
                   </p>
                 </div>
 
@@ -240,13 +241,16 @@ export function TodayView({
           <span className="inline-flex items-center gap-1.5">
             <Gauge className="h-3.5 w-3.5 text-rose-500" />
             <span>
-              <strong>Cadencia:</strong> 2–4 s por repetición (rango efectivo 0.5–8 s)
+              <strong>Cadencia:</strong> excéntrica ~2 s controlada (rango efectivo 0.5–8 s)
             </span>
           </span>
           <span className="inline-flex items-center gap-1.5">
             <Flame className="h-3.5 w-3.5 text-amber-500" />
             <span>
-              <strong>Esfuerzo:</strong> RIR 1–2 en cada serie efectiva
+              <strong>Esfuerzo:</strong>{' '}
+              {day.isLowerBody
+                ? 'RIR 1–2 en cada serie efectiva'
+                : 'RIR 2 en básicos de fuerza (6–10 reps)'}
             </span>
           </span>
         </div>
@@ -278,7 +282,7 @@ export function TodayView({
         {/* Exercise Cards */}
         <div className="space-y-4">
           {activeDraft.exercises.map((exLog, idx) => {
-            const template = day.exercises.find((e) => e.id === exLog.exerciseId);
+            const template = EXERCISE_BY_ID[exLog.exerciseId];
             if (!template) return null;
             const lastRef = getLastExerciseReference(template.id, sessions);
             const prog = evaluateDoubleProgression(template, lastRef?.log ?? null);
@@ -419,7 +423,7 @@ export function TodayView({
             División semanal recomendada
           </h2>
           <span className="text-[11px] font-medium text-zinc-500 dark:text-zinc-400">
-            Frecuencia 2 · ≥72 h tren inferior
+            Frecuencia 2 · 48–72 h tren inferior
           </span>
         </div>
         <div className="grid grid-cols-7 gap-1.5 sm:gap-2">
@@ -500,14 +504,14 @@ export function TodayView({
             <p className="text-sm text-rose-100/90 leading-relaxed">
               {suggestedDay.subtitle} ·{' '}
               {suggestedDay.exercises.filter((e) => isExerciseEnabled(e, exerciseConfigs)).length}{' '}
-              ejercicios · 60–75 min
+              ejercicios · {suggestedDay.isLowerBody ? '60–75 min' : '45–55 min'}
             </p>
             {recoveryForSuggested.needsWarning && (
               <div className="inline-flex items-center gap-2 rounded-xl bg-amber-500/25 border border-amber-300/40 px-3 py-1.5 text-xs text-amber-100">
                 <AlertTriangle className="h-4 w-4 shrink-0" />
                 <span>
                   Han pasado ~{Math.floor(recoveryForSuggested.hoursElapsed ?? 0)} h desde tu última
-                  sesión de tren inferior (meta: 72 h).
+                  sesión de tren inferior (ventana: 48–72 h).
                 </span>
               </div>
             )}
@@ -643,7 +647,7 @@ export function TodayView({
               <AlertTriangle className="h-6 w-6" />
             </div>
             <h3 className="text-lg font-bold text-zinc-900 dark:text-white">
-              Ventana de recuperación de 72 horas
+              Ventana de recuperación de 48–72 horas
             </h3>
             <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-300 leading-relaxed">
               Registraste{' '}
@@ -654,8 +658,9 @@ export function TodayView({
               </strong>{' '}
               hace aproximadamente{' '}
               <strong>{Math.floor(modalRecovery.hoursElapsed ?? 0)} horas</strong>. Te recomendamos
-              esperar <strong>{modalRecovery.hoursRemaining} h más</strong> para respetar la regla
-              de 72 h, optimizar la síntesis proteica y sostener tus cargas.
+              esperar al menos <strong>{modalRecovery.hoursRemaining} h más</strong> para cumplir el
+              mínimo de 48 h (ideal 72 h entre Lunes y Jueves) y acompañar la biogénesis ribosomal
+              y la síntesis proteica (Roberts et al., 2023).
             </p>
             <p className="mt-2 text-xs text-zinc-500 dark:text-zinc-400">
               Si te sientes recuperada y prefieres entrenar hoy, puedes continuar sin problema.

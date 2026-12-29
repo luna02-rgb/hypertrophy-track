@@ -122,7 +122,8 @@ export function evaluateDoubleProgression(
 }
 
 /**
- * Regla de recuperación de 72 horas entre sesiones intensas de tren inferior (Día 1 y Día 3).
+ * Ventana de recuperación de 48–72 horas entre sesiones intensas de tren inferior (Día 1 y Día 3).
+ * La biogénesis ribosomal tras entrenar persiste 48–72 h (Roberts et al., 2023).
  */
 export function checkLowerBodyRecovery(
   targetDayId: DayId,
@@ -149,11 +150,11 @@ export function checkLowerBodyRecovery(
   const diffMs = now.getTime() - new Date(lastSession.completedAt).getTime();
   const hoursElapsed = Math.max(0, diffMs / (1000 * 60 * 60));
 
-  if (hoursElapsed < 72) {
+  if (hoursElapsed < 48) {
     return {
       needsWarning: true,
       hoursElapsed,
-      hoursRemaining: Math.max(1, Math.ceil(72 - hoursElapsed)),
+      hoursRemaining: Math.max(1, Math.ceil(48 - hoursElapsed)),
       lastSession,
     };
   }
@@ -209,9 +210,6 @@ export function calculateWeeklyMuscleVolume(
     }
   }
 
-  const extQuadTemplate = ALL_EXERCISES.find((e) => e.id === 'extension-cuadriceps');
-  const extQuadEnabled = extQuadTemplate ? isExerciseEnabled(extQuadTemplate, exerciseConfigs) : false;
-
   const orderedKeys: MuscleGroupKey[] = [
     'gluteos',
     'isquiotibiales',
@@ -228,17 +226,18 @@ export function calculateWeeklyMuscleVolume(
     let note: string | undefined;
 
     if (key === 'gluteos') {
-      targetLabel = '16 series (alta prioridad)';
-      note = 'Meta >10 series semanales para máxima hipertrofia';
+      targetLabel = '12–15 series (F2 · prioridad)';
+      note = 'Meta ≥10 series semanales en Frecuencia 2 sin exceso de fatiga (Schoenfeld et al., 2016, 2017).';
     } else if (key === 'isquiotibiales') {
-      targetLabel = '8–10+ series';
+      targetLabel = '10+ series (F2)';
+      note = 'Bisagra de cadera (D1) + flexión de rodilla en D1 y D3.';
     } else if (key === 'cuadriceps') {
-      targetLabel = extQuadEnabled ? '11 series (Ext. activa)' : '8–11+ series (Ext. opcional)';
-      note = extQuadEnabled
-        ? 'Extensión de cuádriceps activada: supera 10 series semanales.'
-        : 'Activa la Extensión de Cuádriceps en el Día 3 para llegar a 11 series.';
+      targetLabel = '10+ series (F2)';
+      note = 'Prensa (D1) + Búlgara y Extensión fija (D3) para el recto femoral biarticular.';
     } else if (key === 'pecho') {
-      note = 'El Press Inclinado también aporta estímulo secundario a hombro anterior.';
+      note = 'Frecuencia 2 equilibrada (6–10 reps para fuerza) con aporte secundario a hombro anterior.';
+    } else if (key === 'brazos') {
+      note = 'Los básicos de tren superior ya fortalecen bíceps y tríceps; superserie antagonista D4.';
     }
 
     return {

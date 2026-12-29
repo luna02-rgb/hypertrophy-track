@@ -69,13 +69,13 @@ export function RoutineScienceView({
           <div className="flex flex-wrap gap-2 pt-1">
             <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-rose-50 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300">
               <ShieldCheck className="h-3.5 w-3.5" />
-              Mín. 72 h tren inferior
+              48–72 h tren inferior
             </span>
             <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">
-              RIR 1–2 recomendado
+              Inf: RIR 1–2 · Sup: RIR 2
             </span>
             <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300">
-              Cadencia 2–4 s / rep
+              Excéntrica ~2 s controlada
             </span>
           </div>
         </div>
@@ -254,6 +254,28 @@ export function RoutineScienceView({
             </div>
           ))}
         </div>
+      </section>
+
+      {/* Physiological Recommendations (Roberts et al., 2023) */}
+      <section className="rounded-2xl border border-emerald-500/30 bg-emerald-50/60 dark:bg-emerald-500/[0.07] p-4 sm:p-5 space-y-2.5">
+        <h2 className="text-sm font-bold text-emerald-900 dark:text-emerald-200 flex items-center gap-2">
+          <ShieldCheck className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+          Recomendaciones fisiológicas clave (Roberts et al., 2023)
+        </h2>
+        <ul className="space-y-1.5 text-xs text-emerald-950/85 dark:text-emerald-100/85 leading-relaxed list-disc pl-5">
+          <li>
+            <strong>Evita hielo / agua fría y AINEs en dosis altas post-entreno:</strong> pueden
+            atenuar la vía mTORC1 y la proliferación de células satélite en adultos jóvenes.
+          </li>
+          <li>
+            <strong>Descanso activo aeróbico (miércoles):</strong> el cardio suave favorece la
+            capilarización muscular asociada con mejor respuesta hipertrófica.
+          </li>
+          <li>
+            <strong>Proteína y constancia (6–10 semanas):</strong> asegura ingesta adecuada de
+            proteína; la hipertrofia miofibrilar real se consolida tras ~15–20 sesiones.
+          </li>
+        </ul>
       </section>
 
       {/* Scientific Foundation: 5 Base Papers */}
