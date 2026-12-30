@@ -5,6 +5,7 @@ export interface RestTimerState {
   exerciseName: string;
   totalSec: number;
   remainingSec: number;
+  endsAt: number | null;
   paused: boolean;
   finished: boolean;
 }
@@ -12,6 +13,8 @@ export interface RestTimerState {
 interface RestTimerProps {
   timer: RestTimerState;
   soundEnabled: boolean;
+  canAskNotification?: boolean;
+  onEnableBackgroundNotify?: () => void;
   onAdjust: (deltaSec: number) => void;
   onTogglePause: () => void;
   onToggleSound: () => void;
@@ -21,6 +24,8 @@ interface RestTimerProps {
 export function RestTimer({
   timer,
   soundEnabled,
+  canAskNotification = false,
+  onEnableBackgroundNotify,
   onAdjust,
   onTogglePause,
   onToggleSound,
@@ -140,6 +145,17 @@ export function RestTimer({
             style={{ width: `${timer.finished ? 100 : progressPct}%` }}
           />
         </div>
+
+        {canAskNotification && onEnableBackgroundNotify && !timer.finished && (
+          <button
+            type="button"
+            onClick={onEnableBackgroundNotify}
+            className="mt-2.5 inline-flex items-center gap-1.5 text-[11px] font-medium text-zinc-300 hover:text-white underline underline-offset-2 transition"
+          >
+            <Bell className="h-3 w-3 text-rose-400" />
+            Activar notificación al terminar (si sales de la app)
+          </button>
+        )}
       </div>
     </div>
   );

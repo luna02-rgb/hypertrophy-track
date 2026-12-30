@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   BarChart3,
   BookOpen,
@@ -39,8 +39,13 @@ import {
   evaluateDoubleProgression,
   generateWarmupSets,
 } from './utils/science';
-import { playTimerDoneSound } from './utils/sound';
-import { loadAppState, saveAppState } from './utils/storage';
+import { playTimerDoneSound, showRestDoneNotification } from './utils/sound';
+import {
+  loadAppState,
+  loadRestTimerState,
+  saveAppState,
+  saveRestTimerState,
+} from './utils/storage';
 
 interface ToastMessage {
   id: number;
@@ -90,8 +95,15 @@ function buildInitialExerciseLog(
 export default function App() {
   const [appState, setAppState] = useState<AppState>(() => loadAppState());
   const [activeTab, setActiveTab] = useState<NavTab>('today');
-  const [restTimer, setRestTimer] = useState<RestTimerState | null>(null);
+  const [restTimer, setRestTimer] = useState<RestTimerState | null>(() => loadRestTimerState());
+  const [notifPermission, setNotifPermission] = useState<
+    'default' | 'granted' | 'denied' | 'unsupported'
+  >(() => {
+    if (typeof window === 'undefined' || !('Notification' in window)) return 'unsupported';
+    return Notification.permission;
+  });
   const [toast, setToast] = useState<ToastMessage | null>(null);
+  const prevRestFinishedRef = useRef<boolean>(Boolean(restTimer?.finished));
 
   const isDark = appState.settings.theme === 'dark';
 
@@ -110,6 +122,11 @@ export default function App() {
     saveAppState(appState);
   }, [appState]);
 
+  // Persist rest timer so it survives app switching or reload
+  useEffect(() => {
+    saveRestTimerState(restTimer);
+  }, [restTimer]);
+
   const notify = useCallback(
     (text: string, type: 'success' | 'error' | 'info' = 'info') => {
       const id = Date.now();
@@ -121,45 +138,107 @@ export default function App() {
     []
   );
 
-  // Active workout stopwatch tick
+  // Active workout stopwatch tick (wall-clock sync across backgrounding)
   useEffect(() => {
     if (!appState.activeDraft || appState.activeDraft.paused) return;
-    const interval = window.setInterval(() => {
+
+    const syncWorkoutClock = () => {
       setAppState((prev) => {
         if (!prev.activeDraft || prev.activeDraft.paused) return prev;
         const nowTs = Date.now();
         const last = prev.activeDraft.lastTickAt ?? nowTs;
-        const deltaSec = Math.max(1, Math.min(30, Math.round((nowTs - last) / 1000)));
+        const rawDelta = Math.floor((nowTs - last) / 1000);
+        if (rawDelta < 1) return prev;
+        const deltaSec = Math.min(14400, rawDelta);
         return {
           ...prev,
           activeDraft: {
             ...prev.activeDraft,
             elapsedSec: prev.activeDraft.elapsedSec + deltaSec,
-            lastTickAt: nowTs,
+            lastTickAt: last + deltaSec * 1000,
           },
         };
       });
-    }, 1000);
-    return () => window.clearInterval(interval);
+    };
+
+    const interval = window.setInterval(syncWorkoutClock, 1000);
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible') syncWorkoutClock();
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    window.addEventListener('focus', syncWorkoutClock);
+    window.addEventListener('pageshow', syncWorkoutClock);
+
+    return () => {
+      window.clearInterval(interval);
+      document.removeEventListener('visibilitychange', onVisibility);
+      window.removeEventListener('focus', syncWorkoutClock);
+      window.removeEventListener('pageshow', syncWorkoutClock);
+    };
   }, [Boolean(appState.activeDraft), appState.activeDraft?.paused]);
 
-  // Rest countdown timer tick
+  // Rest countdown timer (wall-clock endsAt sync so leaving the app never pauses it)
   useEffect(() => {
-    if (!restTimer || restTimer.paused || restTimer.finished) return;
-    const interval = window.setInterval(() => {
+    if (!restTimer || restTimer.paused || restTimer.finished || restTimer.endsAt === null) return;
+
+    const syncRestTimer = () => {
       setRestTimer((prev) => {
-        if (!prev || prev.paused || prev.finished) return prev;
-        if (prev.remainingSec <= 1) {
-          if (appState.settings.soundEnabled) {
-            playTimerDoneSound();
-          }
-          return { ...prev, remainingSec: 0, finished: true };
+        if (!prev || prev.paused || prev.finished || prev.endsAt === null) return prev;
+        const nextRem = Math.max(0, Math.ceil((prev.endsAt - Date.now()) / 1000));
+        if (nextRem <= 0) {
+          return { ...prev, remainingSec: 0, endsAt: null, finished: true };
         }
-        return { ...prev, remainingSec: prev.remainingSec - 1 };
+        if (nextRem !== prev.remainingSec) {
+          return { ...prev, remainingSec: nextRem };
+        }
+        return prev;
       });
-    }, 1000);
-    return () => window.clearInterval(interval);
-  }, [Boolean(restTimer), restTimer?.paused, restTimer?.finished, appState.settings.soundEnabled]);
+    };
+
+    syncRestTimer();
+    const interval = window.setInterval(syncRestTimer, 250);
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible') syncRestTimer();
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    window.addEventListener('focus', syncRestTimer);
+    window.addEventListener('pageshow', syncRestTimer);
+
+    return () => {
+      window.clearInterval(interval);
+      document.removeEventListener('visibilitychange', onVisibility);
+      window.removeEventListener('focus', syncRestTimer);
+      window.removeEventListener('pageshow', syncRestTimer);
+    };
+  }, [Boolean(restTimer), restTimer?.paused, restTimer?.finished, restTimer?.endsAt]);
+
+  // Trigger sound & background notification exactly once when rest timer finishes
+  useEffect(() => {
+    const isFinished = Boolean(restTimer?.finished);
+    if (isFinished && !prevRestFinishedRef.current && restTimer) {
+      if (appState.settings.soundEnabled) {
+        playTimerDoneSound();
+      }
+      if (typeof document !== 'undefined' && document.visibilityState === 'hidden') {
+        showRestDoneNotification(restTimer.exerciseName);
+      }
+    }
+    prevRestFinishedRef.current = isFinished;
+  }, [restTimer?.finished, restTimer?.exerciseName, appState.settings.soundEnabled]);
+
+  // Show live rest countdown in browser tab title when running
+  useEffect(() => {
+    const defaultTitle = 'HypertrophyTrack — Rutina de Hipertrofia 4 Días';
+    if (!restTimer) {
+      document.title = defaultTitle;
+    } else if (restTimer.finished) {
+      document.title = '✅ ¡Descanso listo! — HypertrophyTrack';
+    } else if (!restTimer.paused) {
+      document.title = `⏱ ${formatDurationMMSS(restTimer.remainingSec)} — HypertrophyTrack`;
+    } else {
+      document.title = defaultTitle;
+    }
+  }, [restTimer?.remainingSec, restTimer?.finished, restTimer?.paused, Boolean(restTimer)]);
 
   const currentWeekSummary = useMemo(() => {
     const weeks = groupSessionsByWeek(appState.sessions, true);
@@ -191,10 +270,24 @@ export default function App() {
       exerciseName,
       totalSec,
       remainingSec: totalSec,
+      endsAt: Date.now() + totalSec * 1000,
       paused: false,
       finished: false,
     });
   }, []);
+
+  const handleEnableBackgroundNotify = useCallback(async () => {
+    if (typeof window === 'undefined' || !('Notification' in window)) return;
+    try {
+      const result = await Notification.requestPermission();
+      setNotifPermission(result);
+      if (result === 'granted') {
+        notify('Notificación activada: te avisaremos al terminar el descanso.', 'success');
+      }
+    } catch {
+      setNotifPermission('denied');
+    }
+  }, [notify]);
 
   const handleStartDay = (dayId: DayId) => {
     const day = DAY_BY_ID[dayId];
@@ -840,16 +933,42 @@ export default function App() {
         <RestTimer
           timer={restTimer}
           soundEnabled={appState.settings.soundEnabled}
+          canAskNotification={notifPermission === 'default'}
+          onEnableBackgroundNotify={handleEnableBackgroundNotify}
           onAdjust={(delta) =>
             setRestTimer((prev) => {
               if (!prev) return null;
-              const nextRem = Math.max(5, prev.remainingSec + delta);
+              const baseRem =
+                !prev.paused && prev.endsAt !== null
+                  ? Math.max(0, Math.ceil((prev.endsAt - Date.now()) / 1000))
+                  : prev.remainingSec;
+              const nextRem = Math.max(5, baseRem + delta);
               const nextTot = Math.max(prev.totalSec, nextRem);
-              return { ...prev, remainingSec: nextRem, totalSec: nextTot, finished: false };
+              return {
+                ...prev,
+                remainingSec: nextRem,
+                totalSec: nextTot,
+                endsAt: prev.paused ? null : Date.now() + nextRem * 1000,
+                finished: false,
+              };
             })
           }
           onTogglePause={() =>
-            setRestTimer((prev) => (prev ? { ...prev, paused: !prev.paused } : null))
+            setRestTimer((prev) => {
+              if (!prev) return null;
+              if (!prev.paused) {
+                const rem =
+                  prev.endsAt !== null
+                    ? Math.max(1, Math.ceil((prev.endsAt - Date.now()) / 1000))
+                    : prev.remainingSec;
+                return { ...prev, paused: true, remainingSec: rem, endsAt: null };
+              }
+              return {
+                ...prev,
+                paused: false,
+                endsAt: Date.now() + prev.remainingSec * 1000,
+              };
+            })
           }
           onToggleSound={toggleSound}
           onClose={() => setRestTimer(null)}

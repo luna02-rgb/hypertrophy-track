@@ -1,8 +1,10 @@
 import { DAY_BY_ID, EXERCISE_BY_ID } from '../data/routine';
 import { calculateEpley1RM, calculateSetTonnage } from './science';
+import type { RestTimerState } from '../components/RestTimer';
 import type { AppState, DayId, WorkoutSession } from '../types';
 
 export const STORAGE_KEY = 'hypertrophy_track_state_v1';
+export const REST_TIMER_STORAGE_KEY = 'hypertrophy_track_rest_timer_v1';
 
 const VALID_DAY_IDS = new Set<DayId>(['day-1', 'day-2', 'day-3', 'day-4']);
 
@@ -72,6 +74,77 @@ export function saveAppState(state: AppState): void {
   if (typeof window === 'undefined') return;
   try {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch {
+    // Ignore quota or storage errors silently
+  }
+}
+
+export function loadRestTimerState(): RestTimerState | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    const raw = window.localStorage.getItem(REST_TIMER_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<RestTimerState>;
+    if (!parsed || typeof parsed !== 'object') return null;
+    if (
+      typeof parsed.exerciseName !== 'string' ||
+      typeof parsed.totalSec !== 'number' ||
+      typeof parsed.remainingSec !== 'number' ||
+      typeof parsed.paused !== 'boolean' ||
+      typeof parsed.finished !== 'boolean'
+    ) {
+      return null;
+    }
+
+    const endsAt = typeof parsed.endsAt === 'number' ? parsed.endsAt : null;
+
+    if (!parsed.paused && !parsed.finished && endsAt !== null) {
+      const diffMs = endsAt - Date.now();
+      if (diffMs < -10 * 60 * 1000) {
+        window.localStorage.removeItem(REST_TIMER_STORAGE_KEY);
+        return null;
+      }
+      if (diffMs <= 0) {
+        return {
+          exerciseName: parsed.exerciseName,
+          totalSec: parsed.totalSec,
+          remainingSec: 0,
+          endsAt: null,
+          paused: false,
+          finished: true,
+        };
+      }
+      return {
+        exerciseName: parsed.exerciseName,
+        totalSec: parsed.totalSec,
+        remainingSec: Math.ceil(diffMs / 1000),
+        endsAt,
+        paused: false,
+        finished: false,
+      };
+    }
+
+    return {
+      exerciseName: parsed.exerciseName,
+      totalSec: parsed.totalSec,
+      remainingSec: Math.max(0, parsed.remainingSec),
+      endsAt,
+      paused: parsed.paused,
+      finished: parsed.finished,
+    };
+  } catch {
+    return null;
+  }
+}
+
+export function saveRestTimerState(timer: RestTimerState | null): void {
+  if (typeof window === 'undefined') return;
+  try {
+    if (!timer) {
+      window.localStorage.removeItem(REST_TIMER_STORAGE_KEY);
+    } else {
+      window.localStorage.setItem(REST_TIMER_STORAGE_KEY, JSON.stringify(timer));
+    }
   } catch {
     // Ignore quota or storage errors silently
   }
